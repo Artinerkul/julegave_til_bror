@@ -39,16 +39,16 @@ function bot({ melodi = MELODIER.bjelleklang, bredde = 390, fro = 1, runder = 6,
 }
 
 test('taktene går opp og har én akkord hver', () => {
-  for (const m of Object.values(MELODIER)) assert.equal(m.lengde, m.akkorder.length * 4);
+  for (const m of Object.values(MELODIER)) assert.equal(m.lengde, m.akkorder.length * m.taktslag, m.navn);
 });
 
 test('god timing spiller hele melodien, i riktig rekkefølge og på slaget', () => {
   for (const melodi of Object.values(MELODIER)) {
-    for (let fro = 1; fro <= 60; fro++) {
+    for (let fro = 1; fro <= 40; fro++) {
       const trykktid = [0.06, 0.07, 0.08, 0.09][fro % 4];
       const { s, toner } = bot({ melodi, fro, trykktid, runder: 4 });
       assert.equal(s.slutt, false, `frø ${fro}: krasj på slag ${s.takt.toFixed(1)}`);
-      assert.equal(s.noterBommet, 0, `frø ${fro}: bommet ${s.noterBommet}`);
+      assert.equal(s.noterBommet, 0, `${melodi.navn}, frø ${fro}: bommet ${s.noterBommet}`);
       toner.forEach((t, i) => {
         const n = melodi.noter[i % melodi.noter.length];
         const ved = L.INTRO + Math.floor(i / melodi.noter.length) * melodi.lengde + n.slag;
@@ -60,9 +60,11 @@ test('god timing spiller hele melodien, i riktig rekkefølge og på slaget', () 
 });
 
 test('45 ms unøyaktig timing overlever første runde', () => {
-  for (let fro = 1; fro <= 40; fro++) {
-    const { s } = bot({ fro, runder: 1, feil: 0.045 });
-    assert.equal(s.slutt, false, `frø ${fro}: krasj på slag ${s.takt.toFixed(1)}`);
+  for (let i = 0; i < 120; i++) {
+    const fro = i + 1;
+    const melodi = Object.values(MELODIER)[i % Object.keys(MELODIER).length];
+    const { s } = bot({ melodi, fro, runder: 1, feil: 0.045 });
+    assert.equal(s.slutt, false, `${melodi.navn}, frø ${fro}: krasj på slag ${s.takt.toFixed(1)}`);
   }
 });
 

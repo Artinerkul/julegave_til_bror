@@ -411,15 +411,6 @@ button:focus-visible {
   --ring: var(--rosa);
 }
 
-@media (max-height: 480px) {
-  .wheelie {
-    width: 84px;
-    height: 84px;
-    bottom: calc(0.75rem + env(safe-area-inset-bottom));
-    font-size: 0.85rem;
-  }
-}
-
 .panel {
   position: absolute;
   inset: 0;
@@ -453,6 +444,32 @@ button:focus-visible {
   margin: 0;
 }
 
+/* 16px eller mer hindrer at iPhone zoomer inn når man trykker. */
+.sangvalg {
+  width: 100%;
+  max-width: 19rem;
+  display: grid;
+  gap: 0.4rem;
+  color: var(--dus);
+}
+
+.sangvalg select {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 0.9rem;
+  border: 2px solid var(--dus);
+  border-radius: 12px;
+  background: #11162b;
+  color: var(--tekst);
+  font: inherit;
+  font-size: 1.1rem;
+}
+
+.sangvalg select:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
 .hovedknapp {
   min-height: 60px;
   min-width: 12rem;
@@ -468,6 +485,24 @@ button:focus-visible {
 
 .hovedknapp:active {
   transform: scale(0.96);
+}
+
+@media (max-height: 480px) {
+  .panel {
+    padding: 0.5rem 1.5rem;
+    gap: 0.6rem;
+  }
+
+  .panel h1 {
+    font-size: 2.2rem;
+  }
+
+  .wheelie {
+    width: 84px;
+    height: 84px;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    font-size: 0.85rem;
+  }
 }
 
 [hidden] {

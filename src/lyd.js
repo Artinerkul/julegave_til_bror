@@ -53,6 +53,25 @@ export function spillTone(tone, vent = 0) {
   }
 }
 
+// Kort, tørt «popp» med tydelig tone.
+export function spillPopp(tone) {
+  if (!klar()) return;
+  const t = ctx.currentTime;
+  const f = hz(tone);
+  for (const [type, ganger, styrke, varighet] of [['square', 1, 0.1, 0.16], ['sine', 2, 0.28, 0.11]]) {
+    const osc = ctx.createOscillator();
+    const volum = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f * ganger * 1.6, t);
+    osc.frequency.exponentialRampToValueAtTime(f * ganger, t + 0.018);
+    volum.gain.setValueAtTime(styrke, t);
+    volum.gain.exponentialRampToValueAtTime(0.0001, t + varighet);
+    osc.connect(volum).connect(ut);
+    osc.start(t);
+    osc.stop(t + varighet);
+  }
+}
+
 // Promp i samme tone som noten, én oktav ned. Brukes når man bommer.
 export function spillPromp(tone) {
   if (!klar()) return;
@@ -131,19 +150,21 @@ function trommesus(varighet, styrke, frekvens) {
   kilde.stop(t + varighet);
 }
 
-// Trommer, bass og lette akkorder. halv = halve slag i takten (0–7).
-export function spillKomp(halv, akkord) {
+// Trommer, bass og lette akkorder. halv = halve slag inn i takten.
+export function spillKomp({ halv, taktslag, akkord }) {
   if (!klar()) return;
-  const grunn = midi(`${akkord}3`) - (akkord === 'G' ? 12 : 0);
+  const moll = akkord.endsWith('m');
+  let grunn = midi(`${moll ? akkord.slice(0, -1) : akkord}3`);
+  if (grunn > 54) grunn -= 12;
+  const tungt = halv === 0 || (taktslag === 4 && halv === 4);
   const bass = (m) => sveip(hz(m), hz(m), 0.32, 0.16, 'triangle');
   trommesus(0.04, halv % 2 ? 0.035 : 0.06, 7000);
-  if (halv === 0 || halv === 4) {
+  if (tungt) {
     sveip(130, 45, 0.16, 0.4, 'sine');
     bass(halv === 0 ? grunn - 12 : grunn - 5);
-  }
-  if (halv === 2 || halv === 6) {
+  } else if (halv % 2 === 0 && (taktslag === 3 || halv !== 4)) {
     trommesus(0.13, 0.13, 1500);
-    for (const trinn of [0, 4, 7]) sveip(hz(grunn + trinn), hz(grunn + trinn), 0.18, 0.035, 'triangle');
+    for (const trinn of [0, moll ? 3 : 4, 7]) sveip(hz(grunn + trinn), hz(grunn + trinn), 0.18, 0.035, 'triangle');
   }
 }
 

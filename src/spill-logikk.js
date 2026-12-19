@@ -13,7 +13,6 @@ const TYNGDE = 292; // px per slag²
 const KUTT = 110; // fart oppover når man slipper tidlig
 const BUFFER = 0.1; // sekunder: trykk rett før landing teller
 
-const START_TEMPO = 150;
 const TEMPO_PER_RUNDE = 16;
 const MAKS_TEMPO = 216;
 
@@ -70,7 +69,7 @@ export function nyttSpill(bredde, melodi, tilfeldig = Math.random) {
 }
 
 export const spillerX = (s) => Math.min(s.bredde * 0.18, 130);
-export const tempo = (s) => Math.min(MAKS_TEMPO, START_TEMPO + s.runde * TEMPO_PER_RUNDE);
+export const tempo = (s) => Math.min(MAKS_TEMPO, s.melodi.tempo + s.runde * TEMPO_PER_RUNDE);
 export const ganger = (s) => Math.min(MAKS_GANGER, 1 + Math.floor(s.rekke / NOTER_PER_GANGER));
 export const poeng = (s) => s.poengsum;
 
@@ -102,10 +101,16 @@ export function oppdater(s, dt) {
   // Komp: ett signal per halve slag
   const halv = Math.floor(s.takt * 2);
   if (halv !== Math.floor(forrigeTakt * 2) || forrigeTakt === 0) {
-    const takter = s.melodi.akkorder;
-    const nr = Math.floor((halv / 2 - INTRO) / 4);
-    const akkord = nr < 0 ? takter[0] : takter[nr % takter.length];
-    hendelser.push({ type: 'komp', halv: halv % 8, akkord });
+    const { akkorder, taktslag } = s.melodi;
+    const fraStart = halv - INTRO * 2;
+    const perTakt = taktslag * 2;
+    const nr = Math.max(0, Math.floor(fraStart / perTakt));
+    hendelser.push({
+      type: 'komp',
+      halv: ((fraStart % perTakt) + perTakt) % perTakt,
+      taktslag,
+      akkord: akkorder[nr % akkorder.length],
+    });
   }
 
   // Hopp

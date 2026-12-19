@@ -11,8 +11,11 @@ export function visSpill(app, { onMeny }) {
   settTema('spill', '#0b0d1a');
   document.title = `${innhold.navn} – spill`;
 
-  const melodi = innhold.julemodus ? MELODIER.bjelleklang : MELODIER.tilGlede;
-  let rekord = Number(hent('rekord-takt')) || 0;
+  // Julesangen er bare med i julemodus.
+  const sanger = Object.keys(MELODIER).filter((id) => innhold.julemodus || id !== 'bjelleklang');
+  let sang = sanger.includes(hent('sang')) ? hent('sang') : sanger[0];
+  const melodi = () => MELODIER[sang];
+  const rekord = () => Number(hent(`rekord-${sang}`)) || 0;
   let spill;
   let fase = 'klar'; // klar | spiller | pause | slutt
   let effekter = [];
@@ -34,8 +37,15 @@ export function visSpill(app, { onMeny }) {
   const tittel = el('h1', { tabindex: '-1' });
   const info = el('p');
   const hoved = el('button', { klasse: 'hovedknapp', type: 'button' });
+  const velger = el(
+    'select',
+    {},
+    ...sanger.map((id) => el('option', { value: id, tekst: MELODIER[id].navn })),
+  );
+  velger.value = sang;
+  const sangvalg = el('label', { klasse: 'sangvalg' }, el('span', { tekst: 'Velg sang' }), velger);
   const tilMeny = el('button', { klasse: 'igjen', type: 'button', tekst: 'Til menyen' });
-  const panel = el('div', { klasse: 'panel' }, tittel, info, hoved, tilMeny);
+  const panel = el('div', { klasse: 'panel' }, tittel, info, sangvalg, hoved, tilMeny);
   const rot = el('main', { klasse: 'spill' }, lerret, topp, wheelieKnapp, panel);
   app.replaceChildren(rot);
 
@@ -44,6 +54,7 @@ export function visSpill(app, { onMeny }) {
     info.textContent = tekst;
     hoved.textContent = knapp;
     panel.hidden = false;
+    sangvalg.hidden = fase === 'pause';
     pauseKnapp.hidden = true;
     wheelieKnapp.hidden = true;
     tittel.focus({ preventScroll: true });
@@ -56,7 +67,7 @@ export function visSpill(app, { onMeny }) {
   }
 
   function nullstill() {
-    spill = logikk.nyttSpill(mal.bredde, melodi);
+    spill = logikk.nyttSpill(mal.bredde, melodi());
     effekter = [];
     rest = 0;
     visPoeng();
@@ -107,26 +118,25 @@ export function visSpill(app, { onMeny }) {
   function tap(arsak) {
     fase = 'slutt';
     const p = logikk.poeng(spill);
-    const ny = p > rekord;
-    if (ny) {
-      rekord = p;
-      lagre('rekord-takt', String(p));
-    }
+    const forrigeRekord = rekord();
+    const ny = p > forrigeRekord;
+    if (ny) lagre(`rekord-${sang}`, String(p));
     // Kort pause, så et ivrig hoppetrykk ikke treffer knappen.
     hoved.disabled = true;
     setTimeout(() => {
       if (!rot.isConnected) return;
       hoved.disabled = false;
       const noter = `${spill.noterTatt} av ${spill.noterTatt + spill.noterBommet} noter`;
-      visPanel(ny ? 'Ny rekord!' : arsak === 'wheelie' ? 'Du tippet!' : 'Au!', `${p} poeng · ${noter}${ny ? '' : ` · rekord ${rekord}`}`, 'Prøv igjen');
+      visPanel(ny ? 'Ny rekord!' : arsak === 'wheelie' ? 'Du tippet!' : 'Au!', `${p} poeng · ${noter}${ny ? '' : ` · rekord ${forrigeRekord}`}`, 'Prøv igjen');
     }, 650);
   }
 
   function hendelse(h) {
     if (h.type === 'hopp') lyd.hoppLyd();
-    if (h.type === 'komp') lyd.spillKomp(h.halv, h.akkord);
+    if (h.type === 'komp') lyd.spillKomp(h);
     if (h.type === 'note') {
-      lyd.spillTone(h.midi);
+      if (melodi().klang === 'popp') lyd.spillPopp(h.midi);
+      else lyd.spillTone(h.midi);
       effekter.push({ x: logikk.spillerX(spill) + 20, y: h.y, tekst: `+${h.verdi}`, alder: 0.2 });
     }
     if (h.type === 'bom') lyd.spillPromp(h.midi);
@@ -242,6 +252,16 @@ export function visSpill(app, { onMeny }) {
   document.addEventListener('visibilitychange', skjult);
   const observator = new ResizeObserver(tilpass);
 
+  velger.addEventListener('change', () => {
+    sang = velger.value;
+    lagre('sang', sang);
+    fase = 'klar';
+    nullstill();
+    tegn();
+    tittel.textContent = 'Klar?';
+    info.textContent = rekord() ? `Rekorden din på denne er ${rekord()} poeng.` : 'Ingen rekord på denne ennå.';
+    hoved.textContent = 'Kjør!';
+  });
   hoved.addEventListener('click', kjor);
   pauseKnapp.addEventListener('click', pause);
   lydKnapp.addEventListener('click', () => {
@@ -266,7 +286,7 @@ export function visSpill(app, { onMeny }) {
   visLyd();
   visPanel(
     'Klar?',
-    `Trykk for et kort hopp, hold for et langt. Wheelie gir doble poeng, men ikke hold for lenge!${rekord ? ` Rekord: ${rekord}` : ''}`,
+    `Trykk for et kort hopp, hold for et langt. Wheelie gir doble poeng, men ikke hold for lenge!${rekord() ? ` Rekord: ${rekord()}` : ''}`,
     'Kjør!',
   );
 }
