@@ -96,7 +96,7 @@ function tolkOpptak() {
 
 let forrigeFjert = null;
 
-function spillOpptak(navn, fart, lengde, styrke) {
+function spillOpptak(navn, fart, [fra, lengde], styrke) {
   if (!klar() || !opptak[navn]) return;
   const t = ctx.currentTime;
   // Kutt den forrige mykt, så raske bommer ikke blir grøt.
@@ -110,24 +110,24 @@ function spillOpptak(navn, fart, lengde, styrke) {
   kilde.playbackRate.value = fart;
   volum.gain.value = styrke;
   kilde.connect(volum).connect(ut);
-  kilde.start(t, 0, lengde);
+  kilde.start(t, fra, lengde);
   forrigeFjert = volum;
 }
 
-const OPPTAK_TONE = 258; // Hz i starten av toner.wav
-const LENGDER = [0.13, 0.33, 0.58]; // ett, to eller alle støtene i opptaket
+const OPPTAK_TONE = 200; // Hz i toner.wav
+const UTSNITT = [[0, 0.2], [0.24, 0.39], [0.67, 0.48]]; // [start, lengde]: kort, lang, salve
 
 // Fjert i samme tone som noten, én oktav ned (to for de lyseste).
 export function spillFjert(tone) {
   let f = hz(tone - 12);
   if (f > 340) f /= 2;
-  spillOpptak('toner', f / OPPTAK_TONE, LENGDER[Math.floor(Math.random() * LENGDER.length)], 0.9);
+  spillOpptak('toner', f / OPPTAK_TONE, UTSNITT[Math.floor(Math.random() * UTSNITT.length)], 0.9);
 }
 
 // Den store, til feil svar i quizen.
 export async function spillStorFjert() {
   await opptakKlare;
-  spillOpptak('prrrt', 0.85, 0.3, 1);
+  spillOpptak('prrrt', 0.85, [0, 0.3], 1);
 }
 
 export function spillAkkord() {

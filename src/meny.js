@@ -33,10 +33,27 @@ export function visMeny(app, { onValg, onGave }) {
     meny.append(igjen);
   }
 
-  meny.append(el('p', { klasse: 'kreditering', tekst: innhold.kreditering }));
+  meny.append(lagOmSiden());
 
   app.replaceChildren(lagBane(), meny);
   tittel.focus({ preventScroll: true });
+}
+
+function lagOmSiden() {
+  const { tekst, lenker } = innhold.kreditering;
+  return el(
+    'details',
+    { klasse: 'om' },
+    el('summary', { tekst: 'Om siden' }),
+    el('p', { tekst }),
+    el(
+      'ul',
+      {},
+      ...lenker.map(([navn, href]) =>
+        el('li', {}, el('a', { href, target: '_blank', rel: 'noopener noreferrer', tekst: navn })),
+      ),
+    ),
+  );
 }
 
 // Vei av pianotangenter som ruller mot skjermen.

@@ -24,8 +24,15 @@ export const innhold = {
     knapp: 'Trykk start',
   },
 
-  // Må stå på siden så lenge fjerteopptakene brukes. Det krever lisensen.
-  kreditering: 'Fjerter (klippet): El Charpi og PlatypussyPatrick, Wikimedia Commons, CC BY-SA 4.0',
+  // Vises bak «Om siden» i menyen. Lisensen krever at dette står på siden
+  // så lenge fjerteopptaket brukes.
+  kreditering: {
+    tekst: 'Fjertene er laget av et ekte opptak fra Wikimedia Commons, klippet og stemt om:',
+    lenker: [
+      ['«Fart» av El Charpi', 'https://commons.wikimedia.org/wiki/File:Fart.ogg'],
+      ['Lisens: CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/deed.no'],
+    ],
+  },
 
   meny: {
     undertittel: 'Velg modus',

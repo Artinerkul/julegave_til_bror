@@ -285,20 +285,54 @@ button:focus-visible {
   text-underline-offset: 4px;
 }
 
-.meny .kreditering {
+.om {
   align-self: center;
-  margin: -1.8rem 0 0;
-  padding: 0.3rem 0.6rem;
-  border-radius: 8px;
+  max-width: 100%;
+  margin-top: -2rem;
+  border-radius: 10px;
   background: var(--bakgrunn);
   color: var(--dus);
-  font-size: 0.75rem;
-  text-align: center;
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
-/* Uten julemodus er det ingen knapp over som skyver krediteringen ned. */
-.meny nav + .kreditering {
+/* Uten julemodus er det ingen knapp over som skyver lenken ned. */
+.meny nav + .om {
   margin-top: auto;
+}
+
+.om summary {
+  min-height: 44px;
+  padding: 0.7rem 1rem;
+  text-align: center;
+  list-style: none;
+  cursor: pointer;
+}
+
+.om summary::-webkit-details-marker {
+  display: none;
+}
+
+.om summary:focus-visible {
+  outline: 3px solid #fff;
+  border-radius: 10px;
+}
+
+.om p {
+  margin: 0;
+  padding: 0 1rem;
+}
+
+.om ul {
+  margin: 0;
+  padding: 0.3rem 1rem 0.8rem;
+  list-style: none;
+}
+
+.om a {
+  display: inline-block;
+  padding: 0.4rem 0;
+  color: var(--neon);
 }
 
 .bane {

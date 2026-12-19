@@ -1,11 +1,10 @@
 # Lydopptak
 
-Begge er hentet fra Wikimedia Commons og brukes under lisensen
+`prrrt.wav` og `toner.wav` er laget av
+[Fart.ogg](https://commons.wikimedia.org/wiki/File:Fart.ogg) av El Charpi,
+hentet fra Wikimedia Commons og brukt under lisensen
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-De er klippet, gjort om til mono og justert i volum. De bearbeidede filene
-deles under samme lisens.
 
-| Fil | Original | Av |
-|---|---|---|
-| `prrrt.wav` | [Fart.ogg](https://commons.wikimedia.org/wiki/File:Fart.ogg) | El Charpi |
-| `toner.wav` | [Flatulence d'Aimée.ogg](https://commons.wikimedia.org/wiki/File:Flatulence_d%27Aim%C3%A9e.ogg) | PlatypussyPatrick |
+Endringer: `prrrt.wav` er klippet, gjort om til mono og justert i volum.
+I `toner.wav` er luftstøtene i tillegg satt sammen på nytt i jevn tone.
+De bearbeidede filene deles under samme lisens.
