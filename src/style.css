@@ -333,12 +333,20 @@ button:focus-visible {
 }
 
 .spill-topp strong {
-  margin-right: auto;
   font-size: 2.6rem;
   font-style: italic;
   font-weight: 900;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+}
+
+/* Poenggangeren */
+.ganger {
+  margin-right: auto;
+  color: #ffd23f;
+  font-size: 1.7rem;
+  font-style: italic;
+  font-weight: 900;
 }
 
 .rund {
@@ -375,6 +383,41 @@ button:focus-visible {
   margin: 0 auto;
   border: solid var(--tekst);
   border-width: 0 5px;
+}
+
+.wheelie {
+  position: absolute;
+  right: calc(1.25rem + env(safe-area-inset-right));
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  width: 104px;
+  height: 104px;
+  border: 6px solid var(--bakgrunn);
+  border-radius: 50%;
+  /* Ringen fylles etter hvert som balansen ryker. */
+  background:
+    radial-gradient(circle, var(--bakgrunn) 60%, transparent 61%),
+    conic-gradient(var(--ring, var(--neon)) calc(var(--balanse, 0) * 360deg), #3a4168 0);
+  color: var(--tekst);
+  font-weight: 800;
+  font-style: italic;
+  touch-action: none;
+}
+
+.wheelie.holdt {
+  transform: scale(0.94);
+}
+
+.wheelie.fare {
+  --ring: var(--rosa);
+}
+
+@media (max-height: 480px) {
+  .wheelie {
+    width: 84px;
+    height: 84px;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    font-size: 0.85rem;
+  }
 }
 
 .panel {

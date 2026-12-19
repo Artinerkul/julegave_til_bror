@@ -2,6 +2,7 @@ import { innhold } from './innhold.js';
 import { el, hent, lagre, rolig, settTema } from './verktoy.js';
 import * as logikk from './spill-logikk.js';
 import * as lyd from './lyd.js';
+import { MELODIER } from './melodier.js';
 import { tegnSpill } from './spill-tegning.js';
 
 const STEG = 1 / 120;
@@ -10,8 +11,8 @@ export function visSpill(app, { onMeny }) {
   settTema('spill', '#0b0d1a');
   document.title = `${innhold.navn} – spill`;
 
-  const melodi = innhold.julemodus ? lyd.MELODIER.bjelleklang : lyd.MELODIER.gledensOde;
-  let rekord = Number(hent('rekord')) || 0;
+  const melodi = innhold.julemodus ? MELODIER.bjelleklang : MELODIER.tilGlede;
+  let rekord = Number(hent('rekord-takt')) || 0;
   let spill;
   let fase = 'klar'; // klar | spiller | pause | slutt
   let effekter = [];
@@ -24,16 +25,18 @@ export function visSpill(app, { onMeny }) {
   const lerret = el('canvas', { role: 'img', 'aria-label': 'Sparkesykkelspill' });
   const ctx = lerret.getContext('2d');
   const tall = el('strong', { tekst: '0' });
+  const ganger = el('span', { klasse: 'ganger' });
   const pauseKnapp = el('button', { klasse: 'rund', type: 'button', 'aria-label': 'Pause' });
   const lydKnapp = el('button', { klasse: 'rund', type: 'button' });
-  const topp = el('div', { klasse: 'spill-topp' }, tall, lydKnapp, pauseKnapp);
+  const wheelieKnapp = el('button', { klasse: 'wheelie', type: 'button', tekst: 'Wheelie' });
+  const topp = el('div', { klasse: 'spill-topp' }, tall, ganger, lydKnapp, pauseKnapp);
 
   const tittel = el('h1', { tabindex: '-1' });
   const info = el('p');
   const hoved = el('button', { klasse: 'hovedknapp', type: 'button' });
   const tilMeny = el('button', { klasse: 'igjen', type: 'button', tekst: 'Til menyen' });
   const panel = el('div', { klasse: 'panel' }, tittel, info, hoved, tilMeny);
-  const rot = el('main', { klasse: 'spill' }, lerret, topp, panel);
+  const rot = el('main', { klasse: 'spill' }, lerret, topp, wheelieKnapp, panel);
   app.replaceChildren(rot);
 
   function visPanel(overskrift, tekst, knapp) {
@@ -42,6 +45,7 @@ export function visSpill(app, { onMeny }) {
     hoved.textContent = knapp;
     panel.hidden = false;
     pauseKnapp.hidden = true;
+    wheelieKnapp.hidden = true;
     tittel.focus({ preventScroll: true });
   }
 
@@ -52,10 +56,33 @@ export function visSpill(app, { onMeny }) {
   }
 
   function nullstill() {
-    spill = logikk.nyttSpill(mal.bredde, melodi.length);
+    spill = logikk.nyttSpill(mal.bredde, melodi);
     effekter = [];
     rest = 0;
-    tall.textContent = '0';
+    visPoeng();
+    visBalanse();
+    wheelieKnapp.classList.remove('holdt');
+  }
+
+  function visPoeng() {
+    const p = String(logikk.poeng(spill));
+    const g = logikk.ganger(spill) > 1 ? `×${logikk.ganger(spill)}` : '';
+    if (tall.textContent !== p) tall.textContent = p;
+    if (ganger.textContent !== g) ganger.textContent = g;
+  }
+
+  function settWheelie(pa) {
+    logikk.wheelie(spill, pa);
+    wheelieKnapp.classList.toggle('holdt', pa);
+  }
+
+  function visBalanse() {
+    wheelieKnapp.style.setProperty('--balanse', spill.wheelie.toFixed(2));
+    wheelieKnapp.classList.toggle('fare', spill.wheelie > 0.65);
+  }
+
+  function melding(tekst, y) {
+    effekter.push({ x: spill.bredde / 2, y, tekst, alder: -0.8 });
   }
 
   function kjor() {
@@ -64,6 +91,7 @@ export function visSpill(app, { onMeny }) {
     fase = 'spiller';
     panel.hidden = true;
     pauseKnapp.hidden = false;
+    wheelieKnapp.hidden = false;
     document.activeElement?.blur();
     startLokke();
   }
@@ -72,46 +100,48 @@ export function visSpill(app, { onMeny }) {
     if (fase !== 'spiller') return;
     fase = 'pause';
     logikk.slipp(spill);
+    settWheelie(false);
     visPanel('Pause', `${logikk.poeng(spill)} poeng så langt`, 'Fortsett');
   }
 
-  function tap() {
+  function tap(arsak) {
     fase = 'slutt';
     const p = logikk.poeng(spill);
     const ny = p > rekord;
     if (ny) {
       rekord = p;
-      lagre('rekord', String(p));
+      lagre('rekord-takt', String(p));
     }
     // Kort pause, så et ivrig hoppetrykk ikke treffer knappen.
     hoved.disabled = true;
     setTimeout(() => {
       if (!rot.isConnected) return;
       hoved.disabled = false;
-      const noter = `${spill.noterTatt} ${spill.noterTatt === 1 ? 'note' : 'noter'}`;
-      visPanel(ny ? 'Ny rekord!' : 'Au!', `${p} poeng · ${noter}${ny ? '' : ` · rekord ${rekord}`}`, 'Prøv igjen');
+      const noter = `${spill.noterTatt} av ${spill.noterTatt + spill.noterBommet} noter`;
+      visPanel(ny ? 'Ny rekord!' : arsak === 'wheelie' ? 'Du tippet!' : 'Au!', `${p} poeng · ${noter}${ny ? '' : ` · rekord ${rekord}`}`, 'Prøv igjen');
     }, 650);
   }
 
   function hendelse(h) {
     if (h.type === 'hopp') lyd.hoppLyd();
+    if (h.type === 'komp') lyd.spillKomp(h.halv, h.akkord);
     if (h.type === 'note') {
-      lyd.spillTone(melodi[h.nummer]);
-      effekter.push({ x: h.x, y: h.y, tekst: `+${logikk.POENG_PER_NOTE}`, alder: 0 });
+      lyd.spillTone(h.midi);
+      effekter.push({ x: logikk.spillerX(spill) + 20, y: h.y, tekst: `+${h.verdi}`, alder: 0.2 });
     }
-    if (h.type === 'melodi') {
-      lyd.spillAkkord();
-      effekter.push({
-        x: spill.bredde / 2,
-        y: 230,
-        tekst: `Hele melodien! +${logikk.MELODIBONUS}`,
-        alder: -0.8,
-      });
+    if (h.type === 'bom') lyd.spillPromp(h.midi);
+    if (h.type === 'rekkeBrutt') effekter.push({ x: spill.bredde / 2, y: 200, tekst: 'Rekken røk', alder: 0 });
+    if (h.type === 'runde') {
+      if (h.perfekt) {
+        lyd.spillAkkord();
+        melding(`Perfekt runde! +${logikk.PERFEKT_BONUS}`, 260);
+      }
+      melding(`Runde ${h.nummer}`, 225);
     }
     if (h.type === 'krasj') {
       lyd.krasjLyd();
       rist = rolig() ? 0 : 1;
-      tap();
+      tap(h.arsak);
     }
   }
 
@@ -136,8 +166,8 @@ export function visSpill(app, { onMeny }) {
         rest -= STEG;
         logikk.oppdater(spill, STEG).forEach(hendelse);
       }
-      const p = String(logikk.poeng(spill));
-      if (tall.textContent !== p) tall.textContent = p;
+      visPoeng();
+      visBalanse();
     }
     for (const e of effekter) e.alder += dt;
     effekter = effekter.filter((e) => e.alder < 0.8);
@@ -163,24 +193,48 @@ export function visSpill(app, { onMeny }) {
 
   function tast(e) {
     if (e.key === 'Escape' || e.key === 'p') return pause();
-    if (fase !== 'spiller' || ![' ', 'ArrowUp'].includes(e.key)) return;
+    if (fase !== 'spiller') return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!e.repeat) settWheelie(true);
+      return;
+    }
+    if (![' ', 'ArrowUp'].includes(e.key)) return;
     e.preventDefault();
     if (!e.repeat) logikk.trykk(spill);
   }
 
   function tastOpp(e) {
     if ([' ', 'ArrowUp'].includes(e.key)) logikk.slipp(spill);
+    if (e.key === 'ArrowDown') settWheelie(false);
   }
 
   const skjult = () => document.hidden && pause();
-  const slipp = () => logikk.slipp(spill);
 
-  lerret.addEventListener('pointerdown', () => fase === 'spiller' && logikk.trykk(spill));
+  // Hver finger følges for seg, så man kan holde wheelie med én og hoppe med en annen.
+  let hoppFinger = null;
+  let wheelieFinger = null;
+  const slipp = (e) => {
+    if (e.pointerId === hoppFinger) logikk.slipp(spill);
+    if (e.pointerId === wheelieFinger) settWheelie(false);
+  };
+
+  lerret.addEventListener('pointerdown', (e) => {
+    if (fase !== 'spiller') return;
+    hoppFinger = e.pointerId;
+    logikk.trykk(spill);
+  });
+  wheelieKnapp.addEventListener('pointerdown', (e) => {
+    if (fase !== 'spiller') return;
+    wheelieFinger = e.pointerId;
+    settWheelie(true);
+  });
   // Hindrer at raske trykk blir zoom eller rulling.
-  for (const type of ['touchstart', 'touchmove']) {
-    lerret.addEventListener(type, (e) => e.preventDefault(), { passive: false });
+  for (const flate of [lerret, wheelieKnapp]) {
+    for (const type of ['touchstart', 'touchmove', 'contextmenu']) {
+      flate.addEventListener(type, (e) => e.preventDefault(), { passive: false });
+    }
   }
-  lerret.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('pointerup', slipp);
   window.addEventListener('pointercancel', slipp);
   window.addEventListener('keydown', tast);
@@ -212,7 +266,7 @@ export function visSpill(app, { onMeny }) {
   visLyd();
   visPanel(
     'Klar?',
-    `Trykk for å hoppe, hold for å hoppe høyere. Ta notene og spill melodien.${rekord ? ` Rekord: ${rekord}` : ''}`,
+    `Trykk for et kort hopp, hold for et langt. Wheelie gir doble poeng, men ikke hold for lenge!${rekord ? ` Rekord: ${rekord}` : ''}`,
     'Kjør!',
   );
 }

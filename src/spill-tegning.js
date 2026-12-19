@@ -34,8 +34,8 @@ export function tegnSpill(c, s, { bredde, hoyde, skala, effekter, rist }) {
   by(c, bredde, bakke, s.avstand * 0.3, 74, 120, '#15152f', '#ffd98a', 50);
   vei(c, bredde, hoyde, bakke, s.avstand);
 
-  for (const n of s.noter) note(c, n.x, bakke - n.y, s.tid);
-  for (const h of s.hindringer) hinder(c, h, bakke);
+  for (const n of s.noter) if (n.x < bredde + 30) note(c, n.x, bakke - n.y, s.takt);
+  for (const h of s.hindringer) if (h.x < bredde + 80) hinder(c, h, bakke, s.takt);
   syklist(c, spillerX(s), bakke - s.y, s);
 
   c.textAlign = 'center';
@@ -88,9 +88,12 @@ function vei(c, bredde, hoyde, bakke, avstand) {
   c.fillRect(-10, bakke - 1, bredde + 20, 5);
 }
 
-function note(c, x, y, tid) {
+// Notene dunker på slaget.
+function note(c, x, y, takt) {
   c.save();
-  c.translate(x, y + Math.sin(tid * 5 + x * 0.02) * 3);
+  c.translate(x, y);
+  const dunk = 1 + 0.22 * (1 - (takt % 1)) ** 3;
+  c.scale(dunk, dunk);
   c.fillStyle = 'rgba(255,210,63,.2)';
   c.beginPath();
   c.arc(0, 0, 19, 0, Math.PI * 2);
@@ -108,7 +111,7 @@ function note(c, x, y, tid) {
   c.restore();
 }
 
-function hinder(c, h, bakke) {
+function hinder(c, h, bakke, takt) {
   const { bredde: b, hoyde } = HINDRE[h.type];
   c.save();
   c.translate(h.x, bakke);
@@ -132,6 +135,7 @@ function hinder(c, h, bakke) {
   } else if (h.type === 'bom') {
     c.fillStyle = '#8d95c4';
     c.fillRect(-b / 2 + 5, -hoyde, 5, hoyde);
+    c.fillRect(-2, -hoyde, 5, hoyde);
     c.fillRect(b / 2 - 10, -hoyde, 5, hoyde);
     c.beginPath();
     c.roundRect(-b / 2, -hoyde, b, 19, 3);
@@ -147,6 +151,25 @@ function hinder(c, h, bakke) {
       c.lineTo(x + 10, -hoyde);
       c.fill();
     }
+  } else if (h.type === 'drone') {
+    // Må kjøres under
+    c.strokeStyle = LYS;
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(-b / 2, -hoyde + 6);
+    c.lineTo(b / 2, -hoyde + 6);
+    c.stroke();
+    c.fillStyle = 'rgba(238,241,255,.6)';
+    const vinge = 4 + Math.abs(Math.sin(takt * 25)) * 8;
+    for (const side of [-1, 1]) c.fillRect((side * b) / 2 - vinge, -hoyde, vinge * 2, 3);
+    c.fillStyle = ROSA;
+    c.beginPath();
+    c.roundRect(-12, -hoyde + 5, 24, 21, 7);
+    c.fill();
+    c.fillStyle = takt % 1 < 0.4 ? GUL : MORK;
+    c.beginPath();
+    c.arc(0, -hoyde + 16, 5, 0, Math.PI * 2);
+    c.fill();
   } else {
     c.fillStyle = '#272c52';
     c.strokeStyle = ROSA;
@@ -155,7 +178,7 @@ function hinder(c, h, bakke) {
     c.roundRect(-b / 2 + 1, -hoyde + 1, b - 2, hoyde - 1, 4);
     c.fill();
     c.stroke();
-    for (const [y, r] of [[-hoyde + 14, 6], [-18, 11]]) {
+    for (const [y, r] of [[-hoyde + 15, 6], [-hoyde + 40, 11], [-17, 11]]) {
       c.fillStyle = MORK;
       c.beginPath();
       c.arc(0, y, r, 0, Math.PI * 2);
@@ -169,7 +192,11 @@ function hinder(c, h, bakke) {
 function syklist(c, x, y, s) {
   c.save();
   c.translate(x, y);
-  c.rotate(s.slutt ? -0.5 : -Math.max(-0.22, Math.min(0.22, s.vy / 2600)));
+  c.rotate(s.slutt ? -0.5 : -Math.max(-0.22, Math.min(0.22, s.vy / 1000)));
+  // Wheelie: vipp rundt bakhjulet
+  c.translate(-20, -6);
+  c.rotate(-Math.sqrt(s.wheelie) * 1.05);
+  c.translate(20, 6);
   c.lineCap = 'round';
   c.lineJoin = 'round';
 

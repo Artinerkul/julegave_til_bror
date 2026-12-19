@@ -1,27 +1,11 @@
+import { midi } from './melodier.js';
 import { hent, lagre } from './verktoy.js';
 
 // Alle lyder lages i nettleseren, så det trengs ingen lydfiler.
 
-const C4 = 60;
-const toner = (tekst) =>
-  tekst.split(' ').map((t) => {
-    const trinn = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[t[0]];
-    return C4 + trinn + (Number(t[1]) - 4) * 12;
-  });
-
-// Begge melodiene er så gamle at de er fri for opphavsrett.
-export const MELODIER = {
-  bjelleklang: toner(
-    'E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 D4 D4 E4 D4 G4 ' +
-      'E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 G4 G4 F4 D4 C4',
-  ),
-  gledensOde: toner(
-    'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4',
-  ),
-};
-
 let ctx = null;
 let ut = null;
+let sus = null; // hvit støy til trommene
 let pa = hent('lyd') !== 'av';
 
 export const lydErPa = () => pa;
@@ -42,27 +26,74 @@ export function startLyd() {
     ctx = new Lyd();
     ut = ctx.createDynamicsCompressor();
     ut.connect(ctx.destination);
+    sus = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate);
+    const data = sus.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   }
   if (ctx.state !== 'running') ctx.resume().catch(() => {});
 }
 
+const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 const klar = () => pa && ctx?.state === 'running';
 
-export function spillTone(midi, vent = 0) {
+export function spillTone(tone, vent = 0) {
   if (!klar()) return;
   const start = ctx.currentTime + vent;
-  const frekvens = 440 * 2 ** ((midi - 69) / 12);
   // Overtoner som dør ut i ulikt tempo gir en pianoaktig klang.
   for (const [overtone, styrke, varighet] of [[1, 0.3, 1.3], [2, 0.13, 0.8], [3, 0.06, 0.5], [4, 0.03, 0.3]]) {
     const osc = ctx.createOscillator();
     const volum = ctx.createGain();
-    osc.frequency.value = frekvens * overtone;
+    osc.frequency.value = hz(tone) * overtone;
     volum.gain.setValueAtTime(0, start);
     volum.gain.linearRampToValueAtTime(styrke, start + 0.006);
     volum.gain.exponentialRampToValueAtTime(0.0001, start + varighet);
     osc.connect(volum).connect(ut);
     osc.start(start);
     osc.stop(start + varighet);
+  }
+}
+
+// Promp i samme tone som noten, én oktav ned. Brukes når man bommer.
+export function spillPromp(tone) {
+  if (!klar()) return;
+  const t = ctx.currentTime;
+  const varighet = 0.34;
+  const f = hz(tone - 12);
+
+  const osc = ctx.createOscillator();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(f * 1.12, t);
+  osc.frequency.linearRampToValueAtTime(f, t + 0.05);
+  osc.frequency.setValueAtTime(f, t + varighet * 0.7);
+  osc.frequency.linearRampToValueAtTime(f * 0.84, t + varighet);
+
+  // Blafringen: volumet hakkes opp, litt saktere mot slutten.
+  const blafre = ctx.createGain();
+  blafre.gain.value = 0.55;
+  const hakk = ctx.createOscillator();
+  const dybde = ctx.createGain();
+  hakk.type = 'square';
+  hakk.frequency.setValueAtTime(38, t);
+  hakk.frequency.linearRampToValueAtTime(20, t + varighet);
+  dybde.gain.value = 0.45;
+  hakk.connect(dybde).connect(blafre.gain);
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.Q.value = 5;
+  filter.frequency.setValueAtTime(1100, t);
+  filter.frequency.linearRampToValueAtTime(480, t + varighet);
+
+  const volum = ctx.createGain();
+  volum.gain.setValueAtTime(0, t);
+  volum.gain.linearRampToValueAtTime(0.42, t + 0.012);
+  volum.gain.setValueAtTime(0.42, t + varighet * 0.65);
+  volum.gain.linearRampToValueAtTime(0.0001, t + varighet);
+
+  osc.connect(blafre).connect(filter).connect(volum).connect(ut);
+  for (const o of [osc, hakk]) {
+    o.start(t);
+    o.stop(t + varighet);
   }
 }
 
@@ -85,5 +116,36 @@ function sveip(fra, til, varighet, styrke, type) {
   osc.stop(t + varighet);
 }
 
-export const hoppLyd = () => sveip(200, 420, 0.12, 0.07, 'triangle');
+function trommesus(varighet, styrke, frekvens) {
+  const t = ctx.currentTime;
+  const kilde = ctx.createBufferSource();
+  const filter = ctx.createBiquadFilter();
+  const volum = ctx.createGain();
+  kilde.buffer = sus;
+  filter.type = 'highpass';
+  filter.frequency.value = frekvens;
+  volum.gain.setValueAtTime(styrke, t);
+  volum.gain.exponentialRampToValueAtTime(0.0001, t + varighet);
+  kilde.connect(filter).connect(volum).connect(ut);
+  kilde.start(t);
+  kilde.stop(t + varighet);
+}
+
+// Trommer, bass og lette akkorder. halv = halve slag i takten (0–7).
+export function spillKomp(halv, akkord) {
+  if (!klar()) return;
+  const grunn = midi(`${akkord}3`) - (akkord === 'G' ? 12 : 0);
+  const bass = (m) => sveip(hz(m), hz(m), 0.32, 0.16, 'triangle');
+  trommesus(0.04, halv % 2 ? 0.035 : 0.06, 7000);
+  if (halv === 0 || halv === 4) {
+    sveip(130, 45, 0.16, 0.4, 'sine');
+    bass(halv === 0 ? grunn - 12 : grunn - 5);
+  }
+  if (halv === 2 || halv === 6) {
+    trommesus(0.13, 0.13, 1500);
+    for (const trinn of [0, 4, 7]) sveip(hz(grunn + trinn), hz(grunn + trinn), 0.18, 0.035, 'triangle');
+  }
+}
+
+export const hoppLyd = () => sveip(200, 420, 0.1, 0.025, 'triangle');
 export const krasjLyd = () => sveip(170, 38, 0.45, 0.28, 'sawtooth');
