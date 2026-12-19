@@ -18,7 +18,7 @@ export const innhold = {
     tittel: 'God jul, Arvin!',
     avsnitt: [
       'Det har sikkert vært mega kjedelig uten meg, men jeg tror du har klart deg fint. Jeg gikk for en litt mer kreativ julegave til deg … bare å glede seg.',
-      'Du er snill og tankefull, og å snakke med deg gir en hvilken som helst person glede. Aldri glem at du er best!',
+      'Du er snill og omtenksom, og å snakke med deg gir en hvilken som helst person glede. Aldri glem at du er best!',
     ],
     avslutning: 'Klem fra storebror',
     knapp: 'Trykk start',
