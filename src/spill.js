@@ -139,7 +139,7 @@ export function visSpill(app, { onMeny }) {
       else lyd.spillTone(h.midi);
       effekter.push({ x: logikk.spillerX(spill) + 20, y: h.y, tekst: `+${h.verdi}`, alder: 0.2 });
     }
-    if (h.type === 'bom') lyd.spillPromp(h.midi);
+    if (h.type === 'bom') lyd.spillFjert(h.midi);
     if (h.type === 'rekkeBrutt') effekter.push({ x: spill.bredde / 2, y: 200, tekst: 'Rekken røk', alder: 0 });
     if (h.type === 'runde') {
       if (h.perfekt) {

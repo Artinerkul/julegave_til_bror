@@ -1,5 +1,6 @@
 import { midi } from './melodier.js';
-import { lagPromp, VARIANTER } from './promp.js';
+import prrrtUrl from './lyder/prrrt.wav?url';
+import tonerUrl from './lyder/toner.wav?url';
 import { hent, lagre } from './verktoy.js';
 
 // Alle lyder lages i nettleseren, så det trengs ingen lydfiler.
@@ -30,6 +31,7 @@ export function startLyd() {
     sus = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate);
     const data = sus.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    opptakKlare = tolkOpptak();
   }
   if (ctx.state !== 'running') return ctx.resume().catch(() => {});
 }
@@ -73,30 +75,59 @@ export function spillPopp(tone) {
   }
 }
 
-// Fjert i samme tone som noten, én oktav ned (to for de lyseste).
-// Lages første gang den trengs og gjenbrukes etterpå.
-const fjerter = new Map();
+// Ekte opptak, se lyder/KREDITERING.md. Hentes med en gang, men kan først
+// tolkes når lyden er startet.
+const hentLyd = (url) =>
+  fetch(url)
+    .then((svar) => (svar.ok ? svar.arrayBuffer() : null))
+    .catch(() => null);
+const filer = { toner: hentLyd(tonerUrl), prrrt: hentLyd(prrrtUrl) };
+const opptak = {};
+let opptakKlare = null;
 
-export function spillPromp(tone, variant) {
-  if (!klar()) return;
-  const navn = Object.keys(VARIANTER);
-  variant ??= navn[Math.floor(Math.random() * navn.length)];
-  let f = hz(tone - 12);
-  if (f > 340) f /= 2;
+function tolkOpptak() {
+  return Promise.all(
+    Object.entries(filer).map(async ([navn, fil]) => {
+      const data = await fil;
+      if (data) opptak[navn] = await ctx.decodeAudioData(data);
+    }),
+  ).catch(() => {});
+}
 
-  const nokkel = `${variant}${f}`;
-  if (!fjerter.has(nokkel)) {
-    const prover = lagPromp(ctx.sampleRate, f, variant);
-    const buffer = ctx.createBuffer(1, prover.length, ctx.sampleRate);
-    buffer.getChannelData(0).set(prover);
-    fjerter.set(nokkel, buffer);
+let forrigeFjert = null;
+
+function spillOpptak(navn, fart, lengde, styrke) {
+  if (!klar() || !opptak[navn]) return;
+  const t = ctx.currentTime;
+  // Kutt den forrige mykt, så raske bommer ikke blir grøt.
+  if (forrigeFjert) {
+    forrigeFjert.gain.setValueAtTime(forrigeFjert.gain.value, t);
+    forrigeFjert.gain.linearRampToValueAtTime(0, t + 0.02);
   }
   const kilde = ctx.createBufferSource();
   const volum = ctx.createGain();
-  kilde.buffer = fjerter.get(nokkel);
-  volum.gain.value = 0.5;
+  kilde.buffer = opptak[navn];
+  kilde.playbackRate.value = fart;
+  volum.gain.value = styrke;
   kilde.connect(volum).connect(ut);
-  kilde.start();
+  kilde.start(t, 0, lengde);
+  forrigeFjert = volum;
+}
+
+const OPPTAK_TONE = 258; // Hz i starten av toner.wav
+const LENGDER = [0.13, 0.33, 0.58]; // ett, to eller alle støtene i opptaket
+
+// Fjert i samme tone som noten, én oktav ned (to for de lyseste).
+export function spillFjert(tone) {
+  let f = hz(tone - 12);
+  if (f > 340) f /= 2;
+  spillOpptak('toner', f / OPPTAK_TONE, LENGDER[Math.floor(Math.random() * LENGDER.length)], 0.9);
+}
+
+// Den store, til feil svar i quizen.
+export async function spillStorFjert() {
+  await opptakKlare;
+  spillOpptak('prrrt', 0.85, 0.3, 1);
 }
 
 export function spillAkkord() {

@@ -33,6 +33,8 @@ export function visMeny(app, { onValg, onGave }) {
     meny.append(igjen);
   }
 
+  meny.append(el('p', { klasse: 'kreditering', tekst: innhold.kreditering }));
+
   app.replaceChildren(lagBane(), meny);
   tittel.focus({ preventScroll: true });
 }

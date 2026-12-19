@@ -24,6 +24,9 @@ export const innhold = {
     knapp: 'Trykk start',
   },
 
+  // Må stå på siden så lenge fjerteopptakene brukes. Det krever lisensen.
+  kreditering: 'Fjerter (klippet): El Charpi og PlatypussyPatrick, Wikimedia Commons, CC BY-SA 4.0',
+
   meny: {
     undertittel: 'Velg modus',
     valg: [

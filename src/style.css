@@ -285,6 +285,22 @@ button:focus-visible {
   text-underline-offset: 4px;
 }
 
+.meny .kreditering {
+  align-self: center;
+  margin: -1.8rem 0 0;
+  padding: 0.3rem 0.6rem;
+  border-radius: 8px;
+  background: var(--bakgrunn);
+  color: var(--dus);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+/* Uten julemodus er det ingen knapp over som skyver krediteringen ned. */
+.meny nav + .kreditering {
+  margin-top: auto;
+}
+
 .bane {
   position: fixed;
   inset: 62% 0 0;
