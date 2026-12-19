@@ -1,0 +1,42 @@
+{
+  "name": "julegave-til-bror",
+
+  // Ferdig Node.js-image fra Microsoft (Node 22 LTS på Debian), med brukeren "node", git og sudo.
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+
+  "features": {
+    // Installerer Claude Code CLI-en i containeren.
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  },
+
+  // Vite sin dev-server kjører på 5173. Porten videresendes til localhost på maskinen din.
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": {
+      "label": "Vite",
+      "onAutoForward": "openBrowser"
+    }
+  },
+
+  // Navngitt Docker-volum for Claude-config (innlogging, innstillinger, historikk).
+  // Volumet overlever rebuild av containeren, så du slipper å logge inn på nytt.
+  "mounts": [
+    "source=claude-code-config-${devcontainerId},target=/home/node/.claude,type=volume"
+  ],
+
+  // Forteller Claude Code at config skal ligge i volumet over.
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/node/.claude"
+  },
+
+  // Nye Docker-volumer eies av root; gi node-brukeren eierskap så Claude kan skrive dit.
+  "postCreateCommand": "sudo chown -R node:node /home/node/.claude",
+
+  "remoteUser": "node",
+
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
+    }
+  }
+}
