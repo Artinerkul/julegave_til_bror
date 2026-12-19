@@ -1,7 +1,7 @@
 import { innhold } from './innhold.js';
 import { el, settTema } from './verktoy.js';
 
-export function visMeny(app, { onGave }) {
+export function visMeny(app, { onValg, onGave }) {
   settTema('spill', '#0b0d1a');
   document.title = `${innhold.navn} – meny`;
 
@@ -16,6 +16,7 @@ export function visMeny(app, { onGave }) {
       el('span', { klasse: 'valg-tekst', tekst: v.klar ? v.tekst : 'Kommer snart' }),
     );
     knapp.disabled = !v.klar;
+    knapp.addEventListener('click', () => onValg(v.id));
     return knapp;
   });
 

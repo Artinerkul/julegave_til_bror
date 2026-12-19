@@ -27,7 +27,7 @@ export const innhold = {
   meny: {
     undertittel: 'Velg modus',
     valg: [
-      { id: 'spill', tittel: 'Spill', tekst: 'Sparkesykkel, hopp og toner', klar: false },
+      { id: 'spill', tittel: 'Spill', tekst: 'Sparkesykkel, hopp og toner', klar: true },
       { id: 'quiz', tittel: 'Quiz', tekst: 'Tre kjappe spørsmål', klar: false },
     ],
   },

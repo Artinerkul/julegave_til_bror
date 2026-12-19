@@ -14,3 +14,20 @@ export function settTema(tema, farge) {
 }
 
 export const rolig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// localStorage kan være sperret i privat modus. Da huskes ingenting, men siden virker.
+export function hent(nokkel) {
+  try {
+    return localStorage.getItem(nokkel);
+  } catch {
+    return null;
+  }
+}
+
+export function lagre(nokkel, verdi) {
+  try {
+    localStorage.setItem(nokkel, verdi);
+  } catch {
+    // Ikke noe å gjøre.
+  }
+}
