@@ -1,0 +1,42 @@
+import { innhold } from './innhold.js';
+import { el, settTema } from './verktoy.js';
+
+export function visMeny(app, { onGave }) {
+  settTema('spill', '#0b0d1a');
+  document.title = `${innhold.navn} – meny`;
+
+  const { undertittel, valg } = innhold.meny;
+  const tittel = el('h1', { tekst: innhold.navn, tabindex: '-1' });
+
+  const knapper = valg.map((v) => {
+    const knapp = el(
+      'button',
+      { klasse: 'valg', type: 'button' },
+      el('span', { klasse: 'valg-tittel', tekst: v.tittel }),
+      el('span', { klasse: 'valg-tekst', tekst: v.klar ? v.tekst : 'Kommer snart' }),
+    );
+    knapp.disabled = !v.klar;
+    return knapp;
+  });
+
+  const meny = el(
+    'main',
+    { klasse: 'meny' },
+    el('header', {}, tittel, el('p', { tekst: undertittel })),
+    el('nav', { 'aria-label': 'Hovedmeny' }, ...knapper),
+  );
+
+  if (onGave) {
+    const igjen = el('button', { klasse: 'igjen', type: 'button', tekst: 'Pakk opp gaven igjen' });
+    igjen.addEventListener('click', onGave);
+    meny.append(igjen);
+  }
+
+  app.replaceChildren(lagBane(), meny);
+  tittel.focus({ preventScroll: true });
+}
+
+// Vei av pianotangenter som ruller mot skjermen.
+function lagBane() {
+  return el('div', { klasse: 'bane', 'aria-hidden': 'true' }, el('div', { klasse: 'tangenter' }));
+}
