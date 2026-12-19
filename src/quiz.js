@@ -36,7 +36,7 @@ export function visQuiz(app, { onMeny }) {
       const rett = valgt === fasit;
       if (rett) riktige++;
       // Første gang må lyden våkne før den kan spille.
-      Promise.resolve(lyd.startLyd()).then(() => (rett ? lyd.spillAkkord() : lyd.spillPromp(60)));
+      Promise.resolve(lyd.startLyd()).then(() => (rett ? lyd.spillAkkord() : lyd.spillPromp(60, 'prutututt')));
 
       [...svar.children].forEach((knapp, i) => {
         knapp.disabled = true;

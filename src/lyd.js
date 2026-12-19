@@ -1,4 +1,5 @@
 import { midi } from './melodier.js';
+import { lagPromp, VARIANTER } from './promp.js';
 import { hent, lagre } from './verktoy.js';
 
 // Alle lyder lages i nettleseren, så det trengs ingen lydfiler.
@@ -72,48 +73,30 @@ export function spillPopp(tone) {
   }
 }
 
-// Promp i samme tone som noten, én oktav ned. Brukes når man bommer.
-export function spillPromp(tone) {
+// Fjert i samme tone som noten, én oktav ned (to for de lyseste).
+// Lages første gang den trengs og gjenbrukes etterpå.
+const fjerter = new Map();
+
+export function spillPromp(tone, variant) {
   if (!klar()) return;
-  const t = ctx.currentTime;
-  const varighet = 0.34;
-  const f = hz(tone - 12);
+  const navn = Object.keys(VARIANTER);
+  variant ??= navn[Math.floor(Math.random() * navn.length)];
+  let f = hz(tone - 12);
+  if (f > 340) f /= 2;
 
-  const osc = ctx.createOscillator();
-  osc.type = 'sawtooth';
-  osc.frequency.setValueAtTime(f * 1.12, t);
-  osc.frequency.linearRampToValueAtTime(f, t + 0.05);
-  osc.frequency.setValueAtTime(f, t + varighet * 0.7);
-  osc.frequency.linearRampToValueAtTime(f * 0.84, t + varighet);
-
-  // Blafringen: volumet hakkes opp, litt saktere mot slutten.
-  const blafre = ctx.createGain();
-  blafre.gain.value = 0.55;
-  const hakk = ctx.createOscillator();
-  const dybde = ctx.createGain();
-  hakk.type = 'square';
-  hakk.frequency.setValueAtTime(38, t);
-  hakk.frequency.linearRampToValueAtTime(20, t + varighet);
-  dybde.gain.value = 0.45;
-  hakk.connect(dybde).connect(blafre.gain);
-
-  const filter = ctx.createBiquadFilter();
-  filter.type = 'lowpass';
-  filter.Q.value = 5;
-  filter.frequency.setValueAtTime(1100, t);
-  filter.frequency.linearRampToValueAtTime(480, t + varighet);
-
-  const volum = ctx.createGain();
-  volum.gain.setValueAtTime(0, t);
-  volum.gain.linearRampToValueAtTime(0.42, t + 0.012);
-  volum.gain.setValueAtTime(0.42, t + varighet * 0.65);
-  volum.gain.linearRampToValueAtTime(0.0001, t + varighet);
-
-  osc.connect(blafre).connect(filter).connect(volum).connect(ut);
-  for (const o of [osc, hakk]) {
-    o.start(t);
-    o.stop(t + varighet);
+  const nokkel = `${variant}${f}`;
+  if (!fjerter.has(nokkel)) {
+    const prover = lagPromp(ctx.sampleRate, f, variant);
+    const buffer = ctx.createBuffer(1, prover.length, ctx.sampleRate);
+    buffer.getChannelData(0).set(prover);
+    fjerter.set(nokkel, buffer);
   }
+  const kilde = ctx.createBufferSource();
+  const volum = ctx.createGain();
+  kilde.buffer = fjerter.get(nokkel);
+  volum.gain.value = 0.5;
+  kilde.connect(volum).connect(ut);
+  kilde.start();
 }
 
 export function spillAkkord() {
