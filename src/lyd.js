@@ -30,7 +30,7 @@ export function startLyd() {
     const data = sus.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   }
-  if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  if (ctx.state !== 'running') return ctx.resume().catch(() => {});
 }
 
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);

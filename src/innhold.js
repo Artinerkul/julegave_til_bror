@@ -28,7 +28,38 @@ export const innhold = {
     undertittel: 'Velg modus',
     valg: [
       { id: 'spill', tittel: 'Spill', tekst: 'Sparkesykkel, hopp og toner', klar: true },
-      { id: 'quiz', tittel: 'Quiz', tekst: 'Tre kjappe spørsmål', klar: false },
+      { id: 'quiz', tittel: 'Quiz', tekst: 'Hvor godt kjenner du deg selv?', klar: true },
     ],
+  },
+
+  // riktig = nummeret på riktig svar, der det første svaret er 1.
+  // Legg til eller fjern spørsmål ved å kopiere eller slette en hel { … }-blokk.
+  quiz: {
+    sporsmal: [
+      {
+        tekst: '[BYTT UT: spørsmål 1, f.eks. om piano]',
+        svar: ['[BYTT UT: svar 1]', '[BYTT UT: svar 2]', '[BYTT UT: svar 3]'],
+        riktig: 1,
+        fakta: '[BYTT UT: fun fact som vises etter svaret]',
+      },
+      {
+        tekst: '[BYTT UT: spørsmål 2, f.eks. om sparkesykkel]',
+        svar: ['[BYTT UT: svar 1]', '[BYTT UT: svar 2]', '[BYTT UT: svar 3]'],
+        riktig: 2,
+        fakta: '[BYTT UT: fun fact]',
+      },
+      {
+        tekst: '[BYTT UT: spørsmål 3, f.eks. en intern vits]',
+        svar: ['[BYTT UT: svar 1]', '[BYTT UT: svar 2]', '[BYTT UT: svar 3]'],
+        riktig: 3,
+        fakta: '[BYTT UT: fun fact]',
+      },
+    ],
+    // Vises til slutt: alt riktig, noe riktig, ingenting riktig.
+    resultat: {
+      alt: 'Full pott! Du kjenner deg selv ganske godt.',
+      noe: 'Ikke verst. Men er du sikker på at du er deg?',
+      ingen: 'Null riktige. Hvem er du, og hva har du gjort med Arvin?',
+    },
   },
 };

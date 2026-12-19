@@ -305,6 +305,97 @@ button:focus-visible {
   animation: rull 1.1s linear infinite;
 }
 
+/* ---------- Quizen ---------- */
+
+.quiz section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.2rem;
+}
+
+.quiz p {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+.quiz .teller {
+  color: var(--neon);
+}
+
+.quiz h1 {
+  font-size: clamp(1.7rem, 7.5vw, 2.4rem);
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  text-shadow: none;
+  overflow-wrap: anywhere;
+}
+
+.quiz .sluttsum {
+  font-size: clamp(3.4rem, 18vw, 5.5rem);
+  font-style: italic;
+  font-weight: 900;
+  text-shadow: 4px 4px 0 var(--rosa);
+}
+
+.svar {
+  width: 100%;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.svarknapp {
+  min-height: 60px;
+  padding: 0.8rem 1.1rem;
+  border: 2px solid #5a649c;
+  border-radius: 14px;
+  background: #11162b;
+  color: var(--tekst);
+  font-size: 1.1rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.svarknapp:enabled:active {
+  transform: scale(0.98);
+}
+
+.svarknapp:disabled {
+  cursor: default;
+}
+
+.svarknapp:disabled:not(.rett, .feil) {
+  color: var(--dus);
+}
+
+.svarknapp.rett {
+  border-color: var(--neon);
+  background: #0f3a3a;
+}
+
+.svarknapp.feil {
+  border-color: var(--rosa);
+  background: #451a35;
+}
+
+.etterpa {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.etterpa:empty {
+  display: none;
+}
+
+.quiz .dom {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
 /* ---------- Spillet ---------- */
 
 .spill {
