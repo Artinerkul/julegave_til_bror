@@ -53,7 +53,7 @@ export function visQuiz(app, { onMeny }) {
       videre.addEventListener('click', () => (siste ? visResultat() : visSporsmal(nr + 1)));
       etterpa.append(
         el('p', { klasse: 'dom', tekst: rett ? 'Riktig!' : `Feil! Riktig svar: ${s.svar[fasit]}` }),
-        el('p', { tekst: s.fakta }),
+        ...(s.fakta ? [el('p', { tekst: s.fakta })] : []),
       );
       etterpa.after(videre);
       videre.focus({ preventScroll: true });

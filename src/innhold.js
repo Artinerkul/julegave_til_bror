@@ -1,5 +1,4 @@
 // All tekst som er lett å bytte ut, ligger her.
-// Søk etter «BYTT UT» for å finne det som mangler.
 // NB: Siden er åpen for alle. Ikke skriv etternavn, skole, adresse eller lignende.
 
 export const innhold = {
@@ -43,26 +42,24 @@ export const innhold = {
   },
 
   // riktig = nummeret på riktig svar, der det første svaret er 1.
+  // fakta er valgfritt: en fun fact som vises etter svaret.
   // Legg til eller fjern spørsmål ved å kopiere eller slette en hel { … }-blokk.
   quiz: {
     sporsmal: [
       {
-        tekst: '[BYTT UT: spørsmål 1, f.eks. om piano]',
-        svar: ['[BYTT UT: svar 1]', '[BYTT UT: svar 2]', '[BYTT UT: svar 3]'],
-        riktig: 1,
-        fakta: '[BYTT UT: fun fact som vises etter svaret]',
-      },
-      {
-        tekst: '[BYTT UT: spørsmål 2, f.eks. om sparkesykkel]',
-        svar: ['[BYTT UT: svar 1]', '[BYTT UT: svar 2]', '[BYTT UT: svar 3]'],
-        riktig: 2,
-        fakta: '[BYTT UT: fun fact]',
-      },
-      {
-        tekst: '[BYTT UT: spørsmål 3, f.eks. en intern vits]',
-        svar: ['[BYTT UT: svar 1]', '[BYTT UT: svar 2]', '[BYTT UT: svar 3]'],
+        tekst: 'Hvem sier «baba jan»?',
+        svar: ['Baba', 'Isabella', 'Mahoor'],
         riktig: 3,
-        fakta: '[BYTT UT: fun fact]',
+      },
+      {
+        tekst: 'Hva heter den nye vennen din, som hjelper deg med å repetere?',
+        svar: ['Grok', 'ChatGPT', 'Valdemar'],
+        riktig: 1,
+      },
+      {
+        tekst: 'Hva er den beste (verste) julegaven du har fått?',
+        svar: ['Denne nettsiden', 'Brainrot Brian', 'Bamse'],
+        riktig: 2,
       },
     ],
     // Vises til slutt: alt riktig, noe riktig, ingenting riktig.
