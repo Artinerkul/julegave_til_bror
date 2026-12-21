@@ -9,7 +9,7 @@ const AVDELINGER = [
   ['tittel', 'Titler', 'Svever over hodet ditt mens du kjører.'],
 ];
 
-export function visButikk(app, { onMeny, onSpill }) {
+export function visButikk(app, { onTilbake }) {
   settTema('spill', '#0b0d1a');
   document.title = 'Butikk';
 
@@ -17,14 +17,17 @@ export function visButikk(app, { onMeny, onSpill }) {
   const saldo = el('strong', { klasse: 'saldo' });
   const melding = el('p', { klasse: 'butikk-melding', role: 'status' });
   const hylle = el('div', { klasse: 'hylle' });
-  const tilbake = el('button', { klasse: 'igjen', type: 'button', tekst: 'Til menyen' });
-  tilbake.addEventListener('click', onMeny);
+  const tilbake = el('button', { klasse: 'hovedknapp', type: 'button', tekst: 'Tilbake til spillet' });
+  tilbake.addEventListener('click', onTilbake);
+  const tilbakeTopp = el('button', { klasse: 'tilbake-topp', type: 'button', 'aria-label': 'Tilbake til spillet', tekst: '‹ Spillet' });
+  tilbakeTopp.addEventListener('click', onTilbake);
   const tittel = el('h1', { tekst: 'Butikk', tabindex: '-1' });
 
   app.replaceChildren(
     el(
       'main',
       { klasse: 'meny butikk' },
+      tilbakeTopp,
       el('header', {}, tittel, el('p', { klasse: 'saldo-linje' }, el('span', { klasse: 'mynt', 'aria-hidden': 'true' }), saldo)),
       melding,
       hylle,
@@ -89,10 +92,6 @@ export function visButikk(app, { onMeny, onSpill }) {
     sparing.lagreProfil(profil);
     tegn();
   }
-
-  const spillKnapp = el('button', { klasse: 'hovedknapp', type: 'button', tekst: 'Spill for mynter' });
-  spillKnapp.addEventListener('click', onSpill);
-  tilbake.before(spillKnapp);
 
   tegn();
   tittel.focus({ preventScroll: true });

@@ -9,9 +9,9 @@ import { hent, lagre } from './verktoy.js';
 const app = document.querySelector('#app');
 
 const sider = {
-  spill: () => visSpill(app, { onMeny: tilMeny }),
+  spill: () => visSpill(app, { onMeny: tilMeny, onButikk: () => sider.butikk() }),
   quiz: () => visQuiz(app, { onMeny: tilMeny }),
-  butikk: () => visButikk(app, { onMeny: tilMeny, onSpill: () => sider.spill() }),
+  butikk: () => visButikk(app, { onTilbake: () => sider.spill() }),
 };
 
 function tilMeny() {

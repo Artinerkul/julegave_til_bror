@@ -8,7 +8,7 @@ import * as sparing from './sparing.js';
 
 const STEG = 1 / 120;
 
-export function visSpill(app, { onMeny }) {
+export function visSpill(app, { onMeny, onButikk }) {
   settTema('spill', '#0b0d1a');
   document.title = `${innhold.navn} – spill`;
 
@@ -39,7 +39,14 @@ export function visSpill(app, { onMeny }) {
   const pauseKnapp = el('button', { klasse: 'rund', type: 'button', 'aria-label': 'Pause' });
   const lydKnapp = el('button', { klasse: 'rund', type: 'button' });
   const wheelieKnapp = el('button', { klasse: 'wheelie', type: 'button', tekst: 'Wheelie' });
-  const topp = el('div', { klasse: 'spill-topp' }, tall, ganger, boost, lydKnapp, pauseKnapp);
+  const saldo = el('span', { klasse: 'butikk-saldo' });
+  const butikkKnapp = el('button', { klasse: 'butikk-knapp', type: 'button' }, saldo);
+  // Handlepose. Fast SVG uten innhold fra brukeren.
+  butikkKnapp.insertAdjacentHTML(
+    'afterbegin',
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z" fill="currentColor"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  );
+  const topp = el('div', { klasse: 'spill-topp' }, tall, ganger, boost, lydKnapp, pauseKnapp, butikkKnapp);
 
   const tittel = el('h1', { tabindex: '-1' });
   const info = el('p');
@@ -64,6 +71,11 @@ export function visSpill(app, { onMeny }) {
     sangvalg.hidden = fase === 'pause';
     pauseKnapp.hidden = true;
     wheelieKnapp.hidden = true;
+    // Butikken er bare tilgjengelig mellom rundene, så en pågående runde ikke går tapt.
+    butikkKnapp.hidden = fase === 'pause';
+    const mynter = sparing.lastProfil().mynter;
+    saldo.textContent = String(mynter);
+    butikkKnapp.setAttribute('aria-label', `Butikk, ${mynter} mynter`);
     tittel.focus({ preventScroll: true });
   }
 
@@ -112,6 +124,7 @@ export function visSpill(app, { onMeny }) {
     panel.hidden = true;
     pauseKnapp.hidden = false;
     wheelieKnapp.hidden = false;
+    butikkKnapp.hidden = true;
     document.activeElement?.blur();
     startLokke();
   }
@@ -283,7 +296,7 @@ export function visSpill(app, { onMeny }) {
     visLyd();
     lydKnapp.blur();
   });
-  tilMeny.addEventListener('click', () => {
+  function forlat(videre) {
     cancelAnimationFrame(ramme);
     observator.disconnect();
     window.removeEventListener('pointerup', slipp);
@@ -291,8 +304,10 @@ export function visSpill(app, { onMeny }) {
     window.removeEventListener('keydown', tast);
     window.removeEventListener('keyup', tastOpp);
     document.removeEventListener('visibilitychange', skjult);
-    onMeny();
-  });
+    videre();
+  }
+  tilMeny.addEventListener('click', () => forlat(onMeny));
+  butikkKnapp.addEventListener('click', () => forlat(onButikk));
 
   nullstill();
   tilpass();

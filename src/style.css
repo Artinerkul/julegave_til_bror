@@ -607,6 +607,47 @@ button:focus-visible {
   align-self: center;
 }
 
+.butikk {
+  padding-top: calc(1rem + env(safe-area-inset-top));
+}
+
+.tilbake-topp {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-bottom: -1rem;
+  padding: 0 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--neon);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* Butikkikonet øverst til høyre i spillet, med myntene ved siden av */
+.butikk-knapp {
+  height: 48px;
+  padding: 0 0.9rem 0 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 2px solid #ffd23f;
+  border-radius: 99px;
+  background: var(--bakgrunn);
+  color: #ffd23f;
+  font-size: 1.05rem;
+  font-weight: 800;
+  pointer-events: auto;
+}
+
+.butikk-knapp svg {
+  width: 22px;
+  height: 22px;
+}
+
+.butikk-knapp:active {
+  transform: scale(0.95);
+}
+
 .boost {
   color: var(--neon);
   font-weight: 800;

@@ -37,7 +37,6 @@ export const innhold = {
     undertittel: 'Velg modus',
     valg: [
       { id: 'spill', tittel: 'Spill', tekst: 'Sparkesykkel, hopp og toner', klar: true },
-      { id: 'butikk', tittel: 'Butikk', tekst: 'Sykler, boost og titler', klar: true },
       { id: 'quiz', tittel: 'Quiz', tekst: 'Hvor godt kjenner du deg selv?', klar: true },
     ],
   },

@@ -1,6 +1,5 @@
 import { innhold } from './innhold.js';
 import { el, settTema } from './verktoy.js';
-import { lastProfil } from './sparing.js';
 
 export function visMeny(app, { onValg, onGave }) {
   settTema('spill', '#0b0d1a');
@@ -14,10 +13,7 @@ export function visMeny(app, { onValg, onGave }) {
       'button',
       { klasse: 'valg', type: 'button' },
       el('span', { klasse: 'valg-tittel', tekst: v.tittel }),
-      el('span', {
-        klasse: 'valg-tekst',
-        tekst: v.id === 'butikk' ? `${v.tekst} · ${lastProfil().mynter} mynter` : v.klar ? v.tekst : 'Kommer snart',
-      }),
+      el('span', { klasse: 'valg-tekst', tekst: v.klar ? v.tekst : 'Kommer snart' }),
     );
     knapp.disabled = !v.klar;
     knapp.addEventListener('click', () => onValg(v.id));
