@@ -9,3 +9,24 @@ test('alle quizspørsmål har et gyldig riktig svar', () => {
     assert.ok(s.tekst && s.svar.every(Boolean));
   }
 });
+
+test('rebusoppgavene gir koden til låsen', () => {
+  const { oppgaver, kode } = innhold.rebus;
+  assert.match(kode, /^\d+$/);
+  assert.equal(kode.length, oppgaver.length);
+
+  // 1: 🎄 + 🎄 + 🎄 = 18, 🎄 − ⭐ = 4, ⭐ × 🎁 + 🎄 = 14. Spør om 🎄 − 🎁 ÷ ⭐.
+  const tre = 18 / 3;
+  const stjerne = tre - 4;
+  const gave = (14 - tre) / stjerne;
+  const svar1 = tre - gave / stjerne;
+
+  // 2: 48 pepperkaker, en fjerdedel bort, så halvparten, resten på 3 alver.
+  const etterReinsdyr = 48 - 48 / 4;
+  const svar2 = (etterReinsdyr - etterReinsdyr / 2) / 3;
+
+  // 3: Fibonacci, siste siffer i tallet etter 8.
+  const svar3 = (5 + 8) % 10;
+
+  assert.equal(`${svar1}${svar2}${svar3}`, kode);
+});

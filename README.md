@@ -14,6 +14,7 @@ En nettside laget som julegave til lillebroren min, Arvin, som liker piano, elsp
   - Seks sanger å velge mellom, blant annet Mozarts symfoni nr. 40, *I Dovregubbens hall* og *Für Elise*. Tempoet øker for hver runde.
   - Man tjener mynter som kan brukes i en butikk på nye sparkesykler, poengboost og titler, helt opp til «Kongen av konger».
 - **Quizen:** tre spørsmål om Arvin.
+- **Rebusen:** tre matteoppgaver i hver sin fane. Svarene blir koden til en kodelås i den fjerde fanen, og riktig kode forteller hvor den ekte gaven er.
 
 Siden er laget for mobil først, men fungerer også på nettbrett og PC.
 
@@ -56,7 +57,7 @@ Andre kommandoer:
 
 | Fil | Innhold |
 |---|---|
-| `src/innhold.js` | Julehilsen, quizspørsmål, menytekster og `julemodus` |
+| `src/innhold.js` | Julehilsen, quizspørsmål, rebusoppgaver og kode, menytekster og `julemodus` |
 | `src/melodier.js` | Sangene i spillet. Oppskriften står øverst i filen. |
 | `src/sparing.js` | Varer og priser i butikken |
 

@@ -38,7 +38,41 @@ export const innhold = {
     valg: [
       { id: 'spill', tittel: 'Spill', tekst: 'Sparkesykkel, hopp og toner', klar: true },
       { id: 'quiz', tittel: 'Quiz', tekst: 'Hvor godt kjenner du deg selv?', klar: true },
+      { id: 'rebus', tittel: 'Rebus', tekst: 'Knekk koden til låsen', klar: true },
     ],
+  },
+
+  // Svaret på hver oppgave er ett siffer i koden, i samme rekkefølge.
+  // Endrer du en oppgave, må du endre kode også. Testen i test/innhold.test.js regner etter.
+  // tips er valgfritt.
+  rebus: {
+    intro: 'Svaret på hver oppgave er ett siffer i koden. Løs alle tre, og prøv koden på låsen.',
+    oppgaver: [
+      {
+        tittel: 'Juleregning',
+        linjer: ['🎄 + 🎄 + 🎄 = 18', '🎄 − ⭐ = 4', '⭐ × 🎁 + 🎄 = 14'],
+        sporsmal: '🎄 − 🎁 ÷ ⭐ = ?',
+        tips: 'Husk at deling kommer før pluss og minus.',
+      },
+      {
+        tittel: 'Pepperkakene',
+        linjer: [
+          'Nissen har bakt 48 pepperkaker.',
+          'Først gir han en fjerdedel til reinsdyrene.',
+          'Så gir han halvparten av det som er igjen til nissebarna.',
+          'Resten deler han likt mellom sine 3 alver.',
+        ],
+        sporsmal: 'Hvor mange pepperkaker får hver alv?',
+      },
+      {
+        tittel: 'Fibonacci',
+        linjer: ['1, 1, 2, 3, 5, 8, ?'],
+        sporsmal: 'Hvilket tall kommer etter 8? Du trenger bare det siste sifferet.',
+      },
+    ],
+    kode: '463',
+    feil: 'Låsen sitter fast. Prøv igjen!',
+    apnet: 'Nå kan du koden! Åpne den låste sekken under bordet, og se hva som venter deg!',
   },
 
   // riktig = nummeret på riktig svar, der det første svaret er 1.

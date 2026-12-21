@@ -914,3 +914,160 @@ button:focus-visible {
     display: none;
   }
 }
+
+/* ---------- Rebusen ---------- */
+
+.rebus header p {
+  color: var(--tekst);
+  line-height: 1.5;
+}
+
+.rebus section {
+  display: grid;
+  gap: 1.2rem;
+}
+
+.faner {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.fane {
+  min-height: 52px;
+  border: 2px solid #5a649c;
+  border-radius: 12px;
+  background: #11162b;
+  color: var(--dus);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.fane[aria-selected='true'] {
+  border-color: var(--neon);
+  background: #0f3a3a;
+  color: var(--tekst);
+}
+
+.fane:focus-visible,
+.hjul-knapp:focus-visible,
+.tipsknapp:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.panel-oppgave,
+.panel-las {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.2rem;
+  border: 2px solid #3a4168;
+  border-radius: 14px;
+  background: #11162b;
+}
+
+.panel-las {
+  align-items: center;
+}
+
+.rebus h2 {
+  margin: 0;
+  font-size: 1.7rem;
+  font-style: italic;
+  font-weight: 800;
+}
+
+.rebus .teller {
+  margin: 0;
+  color: var(--neon);
+}
+
+.linjer {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+
+.sporsmal {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--neon);
+}
+
+.tipsknapp {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--rosa);
+  border-radius: 10px;
+  background: none;
+  color: var(--tekst);
+  font-size: 1rem;
+}
+
+.tips {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+.las {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.hjul {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem;
+  border-radius: 14px;
+  background: #0b0d1a;
+}
+
+.hjul-knapp {
+  width: 64px;
+  height: 52px;
+  border: 0;
+  border-radius: 10px;
+  background: #1d2445;
+  color: var(--neon);
+  font-size: 1.3rem;
+}
+
+.hjul-knapp:active {
+  transform: scale(0.94);
+}
+
+.hjul-tall {
+  font-size: 3rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.las-svar {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.las-svar:empty {
+  display: none;
+}
+
+.las-svar.rett {
+  color: var(--neon);
+}
+
+.las-svar.feil {
+  color: var(--rosa);
+}
