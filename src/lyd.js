@@ -56,25 +56,6 @@ export function spillTone(tone, vent = 0) {
   }
 }
 
-// Kort, tørt «popp» med tydelig tone.
-export function spillPopp(tone) {
-  if (!klar()) return;
-  const t = ctx.currentTime;
-  const f = hz(tone);
-  for (const [type, ganger, styrke, varighet] of [['square', 1, 0.1, 0.16], ['sine', 2, 0.28, 0.11]]) {
-    const osc = ctx.createOscillator();
-    const volum = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(f * ganger * 1.6, t);
-    osc.frequency.exponentialRampToValueAtTime(f * ganger, t + 0.018);
-    volum.gain.setValueAtTime(styrke, t);
-    volum.gain.exponentialRampToValueAtTime(0.0001, t + varighet);
-    osc.connect(volum).connect(ut);
-    osc.start(t);
-    osc.stop(t + varighet);
-  }
-}
-
 // Ekte opptak, se lyder/KREDITERING.md. Hentes med en gang, men kan først
 // tolkes når lyden er startet.
 const hentLyd = (url) =>

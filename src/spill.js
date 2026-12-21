@@ -162,8 +162,7 @@ export function visSpill(app, { onMeny, onButikk }) {
     if (h.type === 'hopp') lyd.hoppLyd();
     if (h.type === 'komp') lyd.spillKomp(h);
     if (h.type === 'note') {
-      if (melodi().klang === 'popp') lyd.spillPopp(h.midi);
-      else lyd.spillTone(h.midi);
+      lyd.spillTone(h.midi);
       effekter.push({ x: logikk.spillerX(spill) + 20, y: h.y, tekst: `+${h.verdi}`, alder: 0.2 });
     }
     if (h.type === 'bom') lyd.spillFjert(h.midi);

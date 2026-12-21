@@ -18,7 +18,7 @@ export function midi(tone) {
   return 12 * (oktav + 1) + trinn;
 }
 
-function sang({ navn, noter: tekst, akkorder, taktslag = 4, tempo = 150, klang = 'piano' }) {
+function sang({ navn, noter: tekst, akkorder, taktslag = 4, tempo = 150 }) {
   let slag = 0;
   const noter = [];
   for (const del of tekst.replaceAll('|', ' ').trim().split(/\s+/)) {
@@ -27,7 +27,7 @@ function sang({ navn, noter: tekst, akkorder, taktslag = 4, tempo = 150, klang =
     if (tone !== '-') noter.push({ slag, midi: midi(tone) });
     slag += Number(lengde);
   }
-  return { navn, noter, akkorder: akkorder.split(' '), lengde: slag, taktslag, tempo, klang };
+  return { navn, noter, akkorder: akkorder.split(' '), lengde: slag, taktslag, tempo };
 }
 
 const korobeiniki = `
@@ -47,11 +47,6 @@ const mozart = `
   C5 C5 -:1 D5:.5 C5:.5 | C5 D5:.5 C5:.5 C5 D5:.5 C5:.5 | C5 A5 -:1 A5:.5 G5:.5 |
   F#5 F#5:.5 D#5:.5 D5 D5:.5 C5:.5 |`;
 
-const poppStart = `
-  D4:.5 F4:.5 -:.5 F4:.5 G4:.5 A4:.5 -:.5 C5:.5 | A4:.5 G4:.5 -:.5 G4:.5 F4:.5 G4:.5 A4 |`;
-const poppSlutt = `
-  A#4:.5 C5:.5 -:.5 D5:.5 C5:.5 A4:.5 -:.5 G4:.5 | A4:.5 F4:.5 E4:.5 C4:.5 D4:2 |`;
-
 export const MELODIER = {
   // James Lord Pierpont, 1857
   bjelleklang: sang({
@@ -62,18 +57,6 @@ export const MELODIER = {
       E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:.5 | E4:4 |
       F4 F4 F4:1.5 F4:.5 | F4 E4 E4 E4:.5 E4:.5 | G4 G4 F4 D4 | C4:4`,
     akkorder: 'C C C C F C G G C C C C F C G C',
-  }),
-  // Laget til dette spillet
-  popp: sang({
-    navn: 'Mikropopp',
-    klang: 'popp',
-    noter: `${poppStart}
-      A#4:.5 A#4:.5 -:.5 A4:.5 G4:.5 F4:.5 -:.5 D4:.5 | C4:.5 E4:.5 G4:.5 E4:.5 C4 -:1 |
-      ${poppStart} ${poppSlutt}
-      D5 A4:.5 D5:.5 -:.5 E5:.5 F5 | E5 C5:.5 E5:.5 -:.5 D5:.5 C5 |
-      A#4 F4:.5 A#4:.5 -:.5 C5:.5 D5 | C5:.5 A4:.5 G4:.5 E4:.5 C5:.5 G4:.5 E4 |
-      ${poppStart} ${poppSlutt}`,
-    akkorder: 'Dm C A# C Dm C A# Dm Dm C A# C Dm C A# Dm',
   }),
   // Russisk folkesang fra 1800-tallet
   korobeiniki: sang({
