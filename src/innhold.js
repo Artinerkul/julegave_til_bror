@@ -78,6 +78,7 @@ export const innhold = {
         tittel: 'Fibonacci',
         linjer: ['1, 1, 2, 3, 5, 8, ?'],
         sporsmal: 'Hvilket tall kommer etter 8? Du trenger bare det siste sifferet.',
+        tips: 'Ser du noen sammenheng mellom et tall og de to tallene før?',
       },
     ],
     kode: '463',
