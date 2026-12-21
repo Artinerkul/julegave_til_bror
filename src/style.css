@@ -1071,3 +1071,47 @@ button:focus-visible {
 .las-svar.feil {
   color: var(--rosa);
 }
+
+.bilde {
+  width: 100%;
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.kaker {
+  display: grid;
+  grid-template-columns: repeat(var(--per-rad), 1fr);
+  gap: 0.4rem 0;
+  padding: 0.6rem 0.3rem;
+  border-radius: 12px;
+  background: #0b0d1a;
+  font-size: clamp(1rem, 5.2vw, 1.5rem);
+  line-height: 1;
+  text-align: center;
+}
+
+.mottakere {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  list-style: none;
+  text-align: center;
+}
+
+.mottakere li {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.6rem 0.2rem;
+  border-radius: 12px;
+  background: #0b0d1a;
+  color: var(--dus);
+  font-size: 0.95rem;
+}
+
+.mottakere .figur {
+  font-size: 1.8rem;
+  line-height: 1.1;
+}

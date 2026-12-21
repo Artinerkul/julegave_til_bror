@@ -73,6 +73,7 @@ function lagOppgave(o, i) {
     el('p', { klasse: 'teller', tekst: `Oppgave ${i + 1}: siffer nummer ${i + 1}` }),
     el('h2', { tekst: o.tittel }),
     el('ul', { klasse: 'linjer' }, ...o.linjer.map((tekst) => el('li', { tekst }))),
+    ...(o.bilde ? [lagBilde(o.bilde)] : []),
     el('p', { klasse: 'sporsmal', tekst: o.sporsmal }),
   );
 
@@ -88,6 +89,36 @@ function lagOppgave(o, i) {
     panel.append(knapp, tips);
   }
   return panel;
+}
+
+// Kakene i rader, så det er lett å se fjerdedeler, og alle som skal få kaker.
+function lagBilde({ kaker, perRad, mottakere }) {
+  const rader = Math.ceil(kaker / perRad);
+  const kakene = el('div', {
+    klasse: 'kaker',
+    role: 'img',
+    'aria-label': `${kaker} pepperkaker i ${rader} rader med ${perRad}`,
+  });
+  kakene.style.setProperty('--per-rad', perRad);
+  for (let i = 0; i < kaker; i++) kakene.append(el('span', { tekst: '🍪' }));
+
+  return el(
+    'figure',
+    { klasse: 'bilde' },
+    kakene,
+    el(
+      'ul',
+      { klasse: 'mottakere' },
+      ...mottakere.map(([figur, navn]) =>
+        el(
+          'li',
+          {},
+          el('span', { klasse: 'figur', tekst: figur, 'aria-hidden': 'true' }),
+          el('span', { tekst: navn }),
+        ),
+      ),
+    ),
+  );
 }
 
 function lagLas(kode) {

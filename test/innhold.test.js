@@ -30,3 +30,8 @@ test('rebusoppgavene gir koden til låsen', () => {
 
   assert.equal(`${svar1}${svar2}${svar3}`, kode);
 });
+
+test('pepperkakebildet viser like mange kaker som oppgaven', () => {
+  const pepperkaker = innhold.rebus.oppgaver.find((o) => o.bilde);
+  assert.ok(pepperkaker.linjer[0].includes(`${pepperkaker.bilde.kaker} pepperkaker`));
+});

@@ -62,6 +62,16 @@ export const innhold = {
           'Så gir han halvparten av det som er igjen til nissebarna.',
           'Resten deler han likt mellom sine 3 alver.',
         ],
+        // Valgfritt bilde: kaker i rader, og hvem som får kaker.
+        bilde: {
+          kaker: 48,
+          perRad: 12,
+          mottakere: [
+            ['🦌', 'Reinsdyrene'],
+            ['🧒🧒', 'Nissebarna'],
+            ['🧝🧝🧝', 'Alvene'],
+          ],
+        },
         sporsmal: 'Hvor mange pepperkaker får hver alv?',
       },
       {
