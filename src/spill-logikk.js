@@ -37,8 +37,9 @@ const MIDT = { kort: 0.6, langt: 1, under: 0.5 };
 const LENGDE = { kort: 1, langt: 2, under: 1 };
 const LUFTTID = { kort: 1.4, langt: 2 }; // et vanlig, kort trykk er oppe i 1,2–1,5 slag
 
-export function nyttSpill(bredde, melodi, tilfeldig = Math.random) {
+export function nyttSpill(bredde, melodi, tilfeldig = Math.random, boost = 1) {
   const s = {
+    boost,
     bredde,
     melodi,
     tilfeldig,
@@ -143,7 +144,7 @@ export function oppdater(s, dt) {
   s.noter = s.noter.filter((n) => {
     if (n.slag > s.takt) return true;
     if (n.y >= s.y - REKKEVIDDE && n.y <= s.y + SPILLER.hoyde + REKKEVIDDE) {
-      const verdi = POENG_PER_NOTE * ganger(s) * (iWheelie(s) ? WHEELIE_GANGER : 1);
+      const verdi = Math.round(POENG_PER_NOTE * ganger(s) * (iWheelie(s) ? WHEELIE_GANGER : 1) * s.boost);
       s.noterTatt++;
       s.rekke++;
       s.poengsum += verdi;
@@ -160,7 +161,7 @@ export function oppdater(s, dt) {
 
   if (s.takt >= s.rundeStart + s.melodi.lengde) {
     const perfekt = s.bommetIRunden === 0;
-    if (perfekt) s.poengsum += PERFEKT_BONUS;
+    if (perfekt) s.poengsum += Math.round(PERFEKT_BONUS * s.boost);
     s.runde++;
     s.rundeStart += s.melodi.lengde;
     s.bommetIRunden = 0;

@@ -2,6 +2,7 @@ import { innhold } from './innhold.js';
 import { visGave } from './gave.js';
 import { visMeny } from './meny.js';
 import { visQuiz } from './quiz.js';
+import { visButikk } from './butikk.js';
 import { visSpill } from './spill.js';
 import { hent, lagre } from './verktoy.js';
 
@@ -10,6 +11,7 @@ const app = document.querySelector('#app');
 const sider = {
   spill: () => visSpill(app, { onMeny: tilMeny }),
   quiz: () => visQuiz(app, { onMeny: tilMeny }),
+  butikk: () => visButikk(app, { onMeny: tilMeny, onSpill: () => sider.spill() }),
 };
 
 function tilMeny() {

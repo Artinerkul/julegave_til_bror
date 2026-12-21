@@ -12,7 +12,7 @@ const fast = (n) => {
   return v - Math.floor(v);
 };
 
-export function tegnSpill(c, s, { bredde, hoyde, skala, effekter, rist }) {
+export function tegnSpill(c, s, { bredde, hoyde, skala, effekter, rist, utseende = {} }) {
   c.setTransform(skala, 0, 0, skala, 0, 0);
   const bakke = Math.round(hoyde * 0.7);
 
@@ -36,7 +36,8 @@ export function tegnSpill(c, s, { bredde, hoyde, skala, effekter, rist }) {
 
   for (const n of s.noter) if (n.x < bredde + 30) note(c, n.x, bakke - n.y, s.takt);
   for (const h of s.hindringer) if (h.x < bredde + 80) hinder(c, h, bakke, s.takt);
-  syklist(c, spillerX(s), bakke - s.y, s);
+  syklist(c, spillerX(s), bakke - s.y, s, SYKLER[utseende.sykkel] ?? SYKLER.neon);
+  if (utseende.tittel) tittel(c, spillerX(s), bakke - s.y, utseende.tittel, utseende.tittel === 'Kongen av konger');
 
   c.textAlign = 'center';
   for (const e of effekter) {
@@ -189,7 +190,92 @@ function hinder(c, h, bakke, takt) {
   c.restore();
 }
 
-function syklist(c, x, y, s) {
+// Fargene til hver sykkel. hale = hva som henger etter den.
+export const SYKLER = {
+  neon: { ramme: NEON, styre: LYS, hjul: LYS },
+  lyn: { ramme: GUL, styre: '#7cf3ff', hjul: '#7cf3ff', hale: 'lyn' },
+  gull: { ramme: '#ffcf4a', styre: '#fff2b0', hjul: '#ffcf4a', hale: 'glitter' },
+  regnbue: { ramme: 'regnbue', styre: LYS, hjul: LYS, hale: 'regnbue' },
+};
+
+// Tittelen svever over hodet, i gull for kongen.
+function tittel(c, x, y, tekst, konge) {
+  c.save();
+  c.font = `800 ${konge ? 13 : 12}px system-ui, sans-serif`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  const b = c.measureText(tekst).width + 16;
+  // Hold skiltet innenfor skjermen når spilleren står langt til venstre.
+  x = Math.max(b / 2 + 4, x);
+  const ty = y - 98;
+  c.fillStyle = konge ? 'rgba(60,40,0,.85)' : 'rgba(11,13,26,.75)';
+  c.strokeStyle = konge ? GUL : 'rgba(238,241,255,.35)';
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.roundRect(x - b / 2, ty - 11, b, 22, 11);
+  c.fill();
+  c.stroke();
+  if (konge) {
+    c.fillStyle = GUL;
+    c.beginPath();
+    c.moveTo(x - 9, ty - 14);
+    c.lineTo(x - 9, ty - 23);
+    c.lineTo(x - 4.5, ty - 18);
+    c.lineTo(x, ty - 25);
+    c.lineTo(x + 4.5, ty - 18);
+    c.lineTo(x + 9, ty - 23);
+    c.lineTo(x + 9, ty - 14);
+    c.fill();
+  }
+  c.fillStyle = konge ? GUL : LYS;
+  c.fillText(tekst, x, ty + 0.5);
+  c.restore();
+}
+
+function hale(c, type, x, y, takt) {
+  if (!type) return;
+  c.save();
+  if (type === 'regnbue') {
+    ['#ff4d6d', '#ffa63d', '#ffe14d', '#4dff9a', '#4dc3ff', '#9a6bff'].forEach((farge, i) => {
+      c.fillStyle = farge;
+      c.globalAlpha = 0.85;
+      for (let k = 0; k < 7; k++) {
+        const bolge = Math.sin(takt * Math.PI * 2 - k * 0.9) * 2;
+        c.fillRect(x - 26 - k * 12, y - 34 + i * 4 + bolge, 12.5, 4);
+      }
+    });
+  } else if (type === 'lyn') {
+    c.strokeStyle = '#7cf3ff';
+    c.lineWidth = 2.5;
+    c.lineJoin = 'round';
+    for (const [dy, fase] of [[-14, 0], [-30, 0.5]]) {
+      c.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin((takt + fase) * Math.PI * 2));
+      c.beginPath();
+      c.moveTo(x - 22, y + dy);
+      for (let k = 1; k <= 5; k++) c.lineTo(x - 22 - k * 11, y + dy + (k % 2 ? -6 : 6));
+      c.stroke();
+    }
+  } else if (type === 'glitter') {
+    c.fillStyle = '#fff2b0';
+    for (let k = 0; k < 9; k++) {
+      const alder = (takt * 2 + k / 9) % 1;
+      const gx = x - 24 - alder * 70;
+      const gy = y - 10 - ((k * 37) % 40) + alder * 8;
+      const r = 3.5 * (1 - alder);
+      c.globalAlpha = 1 - alder;
+      c.beginPath();
+      c.moveTo(gx, gy - r * 2);
+      c.lineTo(gx + r * 0.6, gy);
+      c.lineTo(gx, gy + r * 2);
+      c.lineTo(gx - r * 0.6, gy);
+      c.fill();
+    }
+  }
+  c.restore();
+}
+
+export function syklist(c, x, y, s, farger = SYKLER.neon) {
+  hale(c, farger.hale, x, y, s.takt ?? 0);
   c.save();
   c.translate(x, y);
   c.rotate(s.slutt ? -0.5 : -Math.max(-0.22, Math.min(0.22, s.vy / 1000)));
@@ -209,19 +295,24 @@ function syklist(c, x, y, s) {
   };
 
   // Elsparkesykkel
-  strek(NEON, 5, [-19, -9], [13, -9]);
-  strek(NEON, 4, [18, -8], [12, -45]);
-  strek(LYS, 4, [7, -45], [14, -46]);
+  let ramme = farger.ramme;
+  if (ramme === 'regnbue') {
+    ramme = c.createLinearGradient(-20, 0, 20, -46);
+    ['#ff4d6d', '#ffe14d', '#4dff9a', '#4dc3ff', '#9a6bff'].forEach((f, i) => ramme.addColorStop(i / 4, f));
+  }
+  strek(ramme, 5, [-19, -9], [13, -9]);
+  strek(ramme, 4, [18, -8], [12, -45]);
+  strek(farger.styre, 4, [7, -45], [14, -46]);
   for (const hx of [-20, 19]) {
     c.fillStyle = MORK;
-    c.strokeStyle = LYS;
+    c.strokeStyle = farger.hjul;
     c.lineWidth = 2.5;
     c.beginPath();
     c.arc(hx, -6, 5.5, 0, Math.PI * 2);
     c.fill();
     c.stroke();
     const v = s.avstand / 6;
-    strek(LYS, 1.5, [hx, -6], [hx + Math.cos(v) * 5, -6 + Math.sin(v) * 5]);
+    strek(farger.hjul, 1.5, [hx, -6], [hx + Math.cos(v) * 5, -6 + Math.sin(v) * 5]);
   }
 
   // Føreren: bøyer knærne når han er på bakken

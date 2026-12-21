@@ -4,6 +4,7 @@ import * as logikk from './spill-logikk.js';
 import * as lyd from './lyd.js';
 import { MELODIER } from './melodier.js';
 import { tegnSpill } from './spill-tegning.js';
+import * as sparing from './sparing.js';
 
 const STEG = 1 / 120;
 
@@ -24,15 +25,21 @@ export function visSpill(app, { onMeny }) {
   let forrige = 0;
   let ramme = 0;
   let mal = { bredde: 390, hoyde: 700, skala: 1 };
+  let profil = sparing.lastProfil();
+  const utseende = () => ({
+    sykkel: profil.sykkel,
+    tittel: profil.tittel === 'ingen' ? null : sparing.vare(profil.tittel).navn,
+  });
 
   const lerret = el('canvas', { role: 'img', 'aria-label': 'Sparkesykkelspill' });
   const ctx = lerret.getContext('2d');
   const tall = el('strong', { tekst: '0' });
   const ganger = el('span', { klasse: 'ganger' });
+  const boost = el('span', { klasse: 'boost' });
   const pauseKnapp = el('button', { klasse: 'rund', type: 'button', 'aria-label': 'Pause' });
   const lydKnapp = el('button', { klasse: 'rund', type: 'button' });
   const wheelieKnapp = el('button', { klasse: 'wheelie', type: 'button', tekst: 'Wheelie' });
-  const topp = el('div', { klasse: 'spill-topp' }, tall, ganger, lydKnapp, pauseKnapp);
+  const topp = el('div', { klasse: 'spill-topp' }, tall, ganger, boost, lydKnapp, pauseKnapp);
 
   const tittel = el('h1', { tabindex: '-1' });
   const info = el('p');
@@ -67,7 +74,7 @@ export function visSpill(app, { onMeny }) {
   }
 
   function nullstill() {
-    spill = logikk.nyttSpill(mal.bredde, melodi());
+    spill = logikk.nyttSpill(mal.bredde, melodi(), Math.random, sparing.poengGanger(profil));
     effekter = [];
     rest = 0;
     visPoeng();
@@ -78,6 +85,8 @@ export function visSpill(app, { onMeny }) {
   function visPoeng() {
     const p = String(logikk.poeng(spill));
     const g = logikk.ganger(spill) > 1 ? `×${logikk.ganger(spill)}` : '';
+    const b = spill.boost > 1 ? `${String(spill.boost).replace('.', ',')}× boost` : '';
+    if (boost.textContent !== b) boost.textContent = b;
     if (tall.textContent !== p) tall.textContent = p;
     if (ganger.textContent !== g) ganger.textContent = g;
   }
@@ -118,6 +127,11 @@ export function visSpill(app, { onMeny }) {
   function tap(arsak) {
     fase = 'slutt';
     const p = logikk.poeng(spill);
+    // Ferskt fra lagringen, i tilfelle butikken er åpen i en annen fane.
+    profil = sparing.lastProfil();
+    const tjent = sparing.mynterFor(p);
+    profil.mynter += tjent;
+    sparing.lagreProfil(profil);
     const forrigeRekord = rekord();
     const ny = p > forrigeRekord;
     if (ny) lagre(`rekord-${sang}`, String(p));
@@ -127,7 +141,7 @@ export function visSpill(app, { onMeny }) {
       if (!rot.isConnected) return;
       hoved.disabled = false;
       const noter = `${spill.noterTatt} av ${spill.noterTatt + spill.noterBommet} noter`;
-      visPanel(ny ? 'Ny rekord!' : arsak === 'wheelie' ? 'Du tippet!' : 'Au!', `${p} poeng · ${noter}${ny ? '' : ` · rekord ${forrigeRekord}`}`, 'Prøv igjen');
+      visPanel(ny ? 'Ny rekord!' : arsak === 'wheelie' ? 'Du tippet!' : 'Au!', `${p} poeng · ${noter}${ny ? '' : ` · rekord ${forrigeRekord}`} · +${tjent} mynter`, 'Prøv igjen');
     }, 650);
   }
 
@@ -156,7 +170,7 @@ export function visSpill(app, { onMeny }) {
   }
 
   function tegn() {
-    tegnSpill(ctx, spill, { ...mal, effekter, rist });
+    tegnSpill(ctx, spill, { ...mal, effekter, rist, utseende: utseende() });
   }
 
   function startLokke() {
