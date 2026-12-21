@@ -38,8 +38,18 @@ function bot({ melodi = MELODIER.bjelleklang, bredde = 390, fro = 1, runder = 6,
   return { s, toner, tid };
 }
 
+test('ukjente toner gir feil i stedet for stillhet', async () => {
+  const { midi } = await import('../src/melodier.js');
+  assert.equal(midi('A#4'), 70);
+  assert.throws(() => midi('Bb4'), /Bb4/);
+  assert.throws(() => midi('H4'), /H4/);
+});
+
 test('taktene går opp og har én akkord hver', () => {
-  for (const m of Object.values(MELODIER)) assert.equal(m.lengde, m.akkorder.length * m.taktslag, m.navn);
+  for (const m of Object.values(MELODIER)) {
+    for (const n of m.noter) assert.ok(Number.isInteger(n.midi), m.navn);
+    assert.equal(m.lengde, m.akkorder.length * m.taktslag, m.navn);
+  }
 });
 
 test('god timing spiller hele melodien, i riktig rekkefølge og på slaget', () => {
